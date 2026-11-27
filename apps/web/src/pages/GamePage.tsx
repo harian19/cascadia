@@ -21,6 +21,7 @@ import { NatureMenu } from '../ui/NatureMenu.tsx';
 import { NamesDialog } from '../ui/NameFields.tsx';
 import { useGameNames } from '../state/playerNames.ts';
 import { ScoringCards } from '../ui/ScoringCards.tsx';
+import { BoardsOverview } from '../ui/BoardsOverview.tsx';
 
 const STORAGE_PREFIX = 'cascadia:game:';
 const MAX_PLAYERS = 4;
@@ -87,6 +88,7 @@ function Game({ seed, state, client, draft, dispatch, error, setError }: GamePro
   const myTurn = me === 'all' || me === seat;
   const { names, typed, rename } = useGameNames(seed, state.players.length);
   const [editingNames, setEditingNames] = useState(false);
+  const [overview, setOverview] = useState(false);
   // In one-tab-per-player mode you can only rename yourself, as it will be online.
   const canRename = (s: number) => me === 'all' || me === s;
   const finished = state.status === 'finished';
@@ -248,21 +250,36 @@ function Game({ seed, state, client, draft, dispatch, error, setError }: GamePro
         </aside>
 
         <section className="board-area panel" aria-label="Player area">
-          <div className="board-tabs" role="tablist" aria-label="Whose area to show">
-            {state.players.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                role="tab"
-                aria-selected={viewing === i}
-                className={viewing === i ? 'active' : ''}
-                onClick={() => setViewing(i)}
-              >
-                {names[i]}
-                {i === seat && !finished && <span className="dot" aria-label="to play" />}
-              </button>
-            ))}
+          <div className="board-head">
+            <div className="board-tabs" role="tablist" aria-label="Whose area to show">
+              {state.players.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  role="tab"
+                  aria-selected={viewing === i}
+                  className={viewing === i ? 'active' : ''}
+                  onClick={() => setViewing(i)}
+                >
+                  {names[i]}
+                  {i === seat && !finished && <span className="dot" aria-label="to play" />}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="overview-button" onClick={() => setOverview(true)}>
+              <OverviewIcon /> All boards
+            </button>
           </div>
+          <BoardsOverview
+            open={overview}
+            onOpenChange={setOverview}
+            state={state}
+            names={names}
+            onPick={(i) => {
+              setViewing(i);
+              setOverview(false);
+            }}
+          />
 
           <BoardViewport
             contentWidth={frame.width}
@@ -407,5 +424,24 @@ function SeatLinks({ seed, names, me }: { seed: string; names: string[]; me: Pla
         </a>
       ))}
     </nav>
+  );
+}
+
+/** Four small hexes: "see every board". */
+function OverviewIcon() {
+  const hex = (x: number, y: number) =>
+    [0, 1, 2, 3, 4, 5]
+      .map((k) => {
+        const a = ((60 * k - 90) * Math.PI) / 180;
+        return `${(x + 4.2 * Math.cos(a)).toFixed(2)},${(y + 4.2 * Math.sin(a)).toFixed(2)}`;
+      })
+      .join(' ');
+  return (
+    <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.6">
+      <polygon points={hex(5.5, 5.5)} />
+      <polygon points={hex(14.5, 5.5)} />
+      <polygon points={hex(5.5, 14.5)} />
+      <polygon points={hex(14.5, 14.5)} />
+    </svg>
   );
 }

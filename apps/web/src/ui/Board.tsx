@@ -15,14 +15,18 @@ export interface BoardProps {
   pendingTile?: { at: Hex; tileId: string; rotation: Rotation } | null;
   pendingToken?: { at: Hex; wildlife: Wildlife } | null;
   size?: number;
+  /** Frame only the placed tiles (no room for new ones), for small read-only previews. */
+  tight?: boolean;
 }
 
 /**
  * The board's drawing frame: every placed tile plus the ring of empty spaces around them.
  * Targets and the pending tile always sit inside it, so the frame doesn't move mid-turn.
+ * `tight` leaves out the empty ring.
  */
-export function boardFrame(board: PlayerBoard, size = HEX_SIZE) {
-  const hexes = [...Object.keys(board.tiles).map(parseHexKey), ...legalTileHexes(board)];
+export function boardFrame(board: PlayerBoard, size = HEX_SIZE, tight = false) {
+  const placed = Object.keys(board.tiles).map(parseHexKey);
+  const hexes = tight ? placed : [...placed, ...legalTileHexes(board)];
   const xs = hexes.map((h) => hexCenter(h, size).x);
   const ys = hexes.map((h) => hexCenter(h, size).y);
   const pad = size * 1.1;
@@ -31,9 +35,9 @@ export function boardFrame(board: PlayerBoard, size = HEX_SIZE) {
   return { minX, minY, width: Math.max(...xs) - minX + pad, height: Math.max(...ys) - minY + pad };
 }
 
-export function Board({ board, label, targets = [], targetKind, onTarget, pendingTile, pendingToken, size = HEX_SIZE }: BoardProps) {
+export function Board({ board, label, targets = [], targetKind, onTarget, pendingTile, pendingToken, size = HEX_SIZE, tight }: BoardProps) {
   const placed = Object.entries(board.tiles).map(([k, t]) => ({ at: parseHexKey(k), ...t }));
-  const { minX, minY, width, height } = boardFrame(board, size);
+  const { minX, minY, width, height } = boardFrame(board, size, tight);
 
   return (
     <svg

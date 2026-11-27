@@ -106,11 +106,16 @@ export function TileShape({ tileId, rotation, token, cx, cy, size = HEX_SIZE, fa
   return (
     <g opacity={faded ? 0.8 : 1}>
       {def.habitats.length === 1 ? (
-        <polygon points={hexPoints(cx, cy, inner)} fill={HABITAT_COLOR[def.habitats[0]]} />
+        <>
+          <polygon points={hexPoints(cx, cy, inner)} fill={HABITAT_COLOR[def.habitats[0]]} />
+          <polygon points={hexPoints(cx, cy, inner)} fill={`url(#tex-${def.habitats[0]})`} />
+        </>
       ) : (
         <>
           <polygon points={halfPoints(cx, cy, inner, rotation)} fill={HABITAT_COLOR[def.habitats[0]]} />
+          <polygon points={halfPoints(cx, cy, inner, rotation)} fill={`url(#tex-${def.habitats[0]})`} />
           <polygon points={halfPoints(cx, cy, inner, rotation + 3)} fill={HABITAT_COLOR[def.habitats[1]]} />
+          <polygon points={halfPoints(cx, cy, inner, rotation + 3)} fill={`url(#tex-${def.habitats[1]})`} />
         </>
       )}
       <polygon points={hexPoints(cx, cy, inner)} fill="none" stroke="var(--tile-edge)" strokeWidth={1.25} />

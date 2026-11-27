@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { CARD_A_POINTS, WILDLIFE } from '@cascadia/core';
+import type { CSSProperties } from 'react';
+import { CARD_A_POINTS, WILDLIFE, hexKey, neighbors } from '@cascadia/core';
 import type { Hex, Wildlife } from '@cascadia/core';
 import { Dialog } from './Dialog.tsx';
-import { Icon } from './Icon.tsx';
-import { TokenDisc, hexCenter, hexPoints, wildlifeColors } from './hexDraw.tsx';
+import { Icon, SvgIcon } from './Icon.tsx';
+import { hexCenter, hexPoints, wildlifeColors } from './hexDraw.tsx';
 
 interface CardInfo {
   title: string;
@@ -12,6 +13,8 @@ interface CardInfo {
   countLabel: string;
   example: { at: Hex; w: Wildlife }[];
   exampleCaption: string;
+  /** Cross out the empty spaces around the example: no other animal of this kind may be there. */
+  crossOut?: boolean;
 }
 
 // Rule text in our own words (see docs/RULES.md R10–R14).
@@ -25,7 +28,8 @@ const CARDS: Record<Wildlife, CardInfo> = {
       { at: { q: 0, r: 0 }, w: 'bear' },
       { at: { q: 1, r: 0 }, w: 'bear' },
     ],
-    exampleCaption: 'One pair.',
+    exampleCaption: 'One pair. No other bear may touch it.',
+    crossOut: true,
   },
   elk: {
     title: 'Elk · straight lines',
@@ -50,7 +54,8 @@ const CARDS: Record<Wildlife, CardInfo> = {
       { at: { q: 1, r: 1 }, w: 'salmon' },
       { at: { q: 1, r: 2 }, w: 'salmon' },
     ],
-    exampleCaption: 'A run of four. Runs may bend.',
+    exampleCaption: 'A run of four. Runs may bend, but no other salmon may touch them.',
+    crossOut: true,
   },
   hawk: {
     title: 'Hawk · loners',
@@ -62,7 +67,8 @@ const CARDS: Record<Wildlife, CardInfo> = {
       { at: { q: 2, r: 0 }, w: 'hawk' },
       { at: { q: 0, r: 2 }, w: 'hawk' },
     ],
-    exampleCaption: 'Three hawks, none touching.',
+    exampleCaption: 'Three hawks, none touching another hawk.',
+    crossOut: true,
   },
   fox: {
     title: 'Fox · variety',
@@ -81,22 +87,50 @@ const CARDS: Record<Wildlife, CardInfo> = {
 
 const NAMES: Record<Wildlife, string> = { bear: 'Bear', elk: 'Elk', salmon: 'Salmon', hawk: 'Hawk', fox: 'Fox' };
 
-function Diagram({ cells }: { cells: { at: Hex; w: Wildlife }[] }) {
+/** The card's example, drawn like the printed cards: hexes in each animal's colour, with the
+ *  spaces where this animal may not go shown faded and crossed out. */
+function Diagram({ wildlife, cells, crossOut }: { wildlife: Wildlife; cells: { at: Hex; w: Wildlife }[]; crossOut?: boolean }) {
   const size = 30;
-  const pts = cells.map((c) => hexCenter(c.at, size));
-  const pad = size * 1.1;
-  const minX = Math.min(...pts.map((p) => p.x)) - pad;
-  const minY = Math.min(...pts.map((p) => p.y)) - pad;
-  const w = Math.max(...pts.map((p) => p.x)) - minX + pad;
-  const h = Math.max(...pts.map((p) => p.y)) - minY + pad;
+  const taken = new Set(cells.map((c) => hexKey(c.at)));
+  const crossed = new Map<string, Hex>();
+  if (crossOut) {
+    for (const c of cells) for (const n of neighbors(c.at)) if (!taken.has(hexKey(n))) crossed.set(hexKey(n), n);
+  }
+  const all = [...cells.map((c) => c.at), ...crossed.values()].map((h) => hexCenter(h, size));
+  const pad = size * 1.05;
+  const minX = Math.min(...all.map((p) => p.x)) - pad;
+  const minY = Math.min(...all.map((p) => p.y)) - pad;
+  const w = Math.max(...all.map((p) => p.x)) - minX + pad;
+  const h = Math.max(...all.map((p) => p.y)) - minY + pad;
+  const { bg } = wildlifeColors(wildlife);
   return (
     <svg viewBox={`${minX} ${minY} ${w} ${h}`} width={w} height={h} className="card-diagram" aria-hidden>
-      {cells.map((c, i) => (
-        <g key={i}>
-          <polygon points={hexPoints(pts[i]!.x, pts[i]!.y, size - 1)} fill="var(--panel-sunk)" stroke="var(--border-strong)" />
-          <TokenDisc wildlife={c.w} cx={pts[i]!.x} cy={pts[i]!.y} r={size * 0.45} />
-        </g>
-      ))}
+      {[...crossed.values()].map((n) => {
+        const c = hexCenter(n, size);
+        const d = size * 0.38;
+        return (
+          <g key={hexKey(n)}>
+            <polygon points={hexPoints(c.x, c.y, size - 1.5)} fill={bg} fillOpacity={0.22} stroke={bg} strokeOpacity={0.45} />
+            <path
+              d={`M${c.x - d} ${c.y - d}L${c.x + d} ${c.y + d}M${c.x + d} ${c.y - d}L${c.x - d} ${c.y + d}`}
+              // mixed with the muted text colour so dark animals (bear) still show on the dark theme
+              style={{ stroke: `color-mix(in srgb, ${bg} 55%, var(--ink-muted))` }}
+              strokeWidth={2}
+              strokeLinecap="round"
+            />
+          </g>
+        );
+      })}
+      {cells.map((cell) => {
+        const c = hexCenter(cell.at, size);
+        const col = wildlifeColors(cell.w);
+        return (
+          <g key={hexKey(cell.at)}>
+            <polygon points={hexPoints(c.x, c.y, size - 1.5)} fill={col.bg} stroke="var(--wl-rim)" strokeWidth={1.5} />
+            <SvgIcon name={cell.w} cx={c.x} cy={c.y} size={size * 1.05} color={col.ink} />
+          </g>
+        );
+      })}
     </svg>
   );
 }
@@ -140,7 +174,7 @@ export function ScoringCards({ layout = 'list' }: { layout?: 'list' | 'grid' }) 
       <ul className={`card-list ${layout}`}>
         {WILDLIFE.map((w) => (
           <li key={w}>
-            <button type="button" className={`card-face card-${w}`} onClick={() => setOpen(w)}>
+            <button type="button" className="card-face" style={{ '--card': wildlifeColors(w).bg } as CSSProperties} onClick={() => setOpen(w)}>
               <span className="card-icon" style={{ background: wildlifeColors(w).bg, color: wildlifeColors(w).ink }}>
                 <Icon name={w} size="1.6em" />
               </span>
@@ -156,8 +190,8 @@ export function ScoringCards({ layout = 'list' }: { layout?: 'list' | 'grid' }) 
       {open && (
         <Dialog open onOpenChange={(o) => !o && setOpen(null)} title={CARDS[open].title} description="Scoring card A">
           <p>{CARDS[open].rule}</p>
-          <figure className="card-figure">
-            <Diagram cells={CARDS[open].example} />
+          <figure className="card-figure" style={{ '--card': wildlifeColors(open).bg } as CSSProperties}>
+            <Diagram wildlife={open} cells={CARDS[open].example} crossOut={CARDS[open].crossOut} />
             <figcaption className="muted small">{CARDS[open].exampleCaption}</figcaption>
           </figure>
           <PointsTable wildlife={open} />

@@ -1,5 +1,10 @@
-export const PLAYER_COUNT = 2;
-
-export function gameTitle(): string {
-  return `Cascadia (${PLAYER_COUNT}-player)`;
-}
+export * from './types.ts';
+export { createGame, TURNS_PER_PLAYER } from './setup.ts';
+export type { CreateGameOptions } from './setup.ts';
+export { validateMove, applyMove } from './moves.ts';
+export { score, largestCorridors, majorityBonuses } from './scoring.ts';
+export { legalTileHexes, legalTokenHexes, isLegalTileHex } from './placement.ts';
+export { overpopulatedWildlife } from './market.ts';
+export { toPublic } from './view.ts';
+export { DIRECTIONS, hexKey, parseHexKey, neighbor, neighbors, edgeHabitat } from './hex.ts';
+export { getTileDef, isKeystone, HABITAT_TILES, STARTERS } from './tiles.ts';

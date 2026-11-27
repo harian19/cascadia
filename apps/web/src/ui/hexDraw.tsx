@@ -89,6 +89,16 @@ function OptionChips({ wildlife, cx, cy, size }: { wildlife: Wildlife[]; cx: num
   );
 }
 
+/** The nature-token symbol on keystone tiles: placing a token here earns one. */
+function KeystoneBadge({ cx, cy, r }: { cx: number; cy: number; r: number }) {
+  return (
+    <g aria-hidden>
+      <circle cx={cx} cy={cy} r={r} fill="var(--token-face)" stroke="var(--wl-rim)" strokeWidth={r * 0.12} />
+      <SvgIcon name="nature" cx={cx} cy={cy} size={r * 1.5} color="var(--hab-forest)" />
+    </g>
+  );
+}
+
 export interface TileShapeProps {
   tileId: string;
   rotation: Rotation;
@@ -122,6 +132,7 @@ export function TileShape({ tileId, rotation, token, cx, cy, size = HEX_SIZE, fa
       {isKeystone(def) && (
         <polygon points={hexPoints(cx, cy, size * 0.8)} fill="none" stroke="var(--keystone-ring)" strokeWidth={1.5} />
       )}
+      {isKeystone(def) && <KeystoneBadge cx={cx} cy={cy + size * 0.68} r={size * 0.15} />}
       {token ? (
         <TokenDisc wildlife={token} cx={cx} cy={cy} r={size * 0.48} />
       ) : (

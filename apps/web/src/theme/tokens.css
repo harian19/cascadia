@@ -19,7 +19,7 @@
   --danger: #b3261e;
 
   /* habitats */
-  --hab-mountain: #8e959c;
+  --hab-mountain: #b4bac0;
   --hab-forest: #3d6b47;
   --hab-prairie: #d8b35a;
   --hab-wetland: #8fb08a;
@@ -92,7 +92,7 @@
     --accent-soft: rgba(224, 112, 47, 0.2);
     --danger: #f2867d;
 
-    --hab-mountain: #9aa3ab;
+    --hab-mountain: #b9c0c7;
     --hab-forest: #4c8058;
     --hab-prairie: #e0bf68;
     --hab-wetland: #9cbf96;

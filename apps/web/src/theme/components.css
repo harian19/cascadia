@@ -13,14 +13,258 @@
 
 /* ---------- home ---------- */
 .home {
-  max-width: 40rem;
   display: grid;
-  gap: var(--space-4);
-  justify-items: start;
+  gap: var(--space-6);
   padding-block: var(--space-6);
 }
-.home h1 {
-  font-size: var(--text-2xl);
+.hero {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 44rem;
+}
+.eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.hero h1 {
+  font-size: clamp(2.5rem, 8vw, 4rem);
+}
+.lede {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--ink-muted);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+button.big {
+  font-size: var(--text-md);
+  padding: var(--space-3) var(--space-5);
+}
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.how-to {
+  padding: var(--space-5);
+}
+.how-to ol {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-5);
+  display: grid;
+  gap: var(--space-2);
+}
+.home-footer {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
+}
+
+/* ---------- scoring cards ---------- */
+.scoring-cards {
+  padding: var(--space-4);
+}
+.card-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.card-list.grid {
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+}
+.card-face {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: left;
+  font-weight: 400;
+  padding: var(--space-2) var(--space-3);
+  background: var(--panel-sunk);
+  border-color: var(--border);
+  box-shadow: none;
+}
+.card-icon {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--token-face);
+  color: var(--token-ink);
+  border: 2px solid var(--token-rim);
+}
+.card-text {
+  display: grid;
+  min-width: 0;
+}
+.card-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-md);
+}
+.card-summary {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+.card-tag {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-1);
+}
+.card-figure {
+  margin: var(--space-4) 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+.points-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.points-table th,
+.points-table td {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  text-align: center;
+  font-size: var(--text-sm);
+}
+.points-table th {
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.points-table td.num {
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+/* ---------- dialog & popover ---------- */
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 16, 13, 0.55);
+  z-index: 20;
+}
+.dialog {
+  position: fixed;
+  z-index: 21;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(92vw, 30rem);
+  max-height: 88vh;
+  overflow: auto;
+  padding: var(--space-5);
+  box-shadow: var(--shadow-2);
+}
+.dialog.wide {
+  width: min(94vw, 40rem);
+}
+.dialog-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.dialog-title {
+  font-size: var(--text-xl);
+}
+.dialog-close {
+  box-shadow: none;
+}
+.dialog-body {
+  margin-top: var(--space-3);
+}
+.dialog .score-sheet {
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  border: 1px solid var(--border-strong);
+}
+.button-link.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink-on-accent);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.popover {
+  z-index: 30;
+  width: min(90vw, 18rem);
+  padding: var(--space-2);
+  box-shadow: var(--shadow-2);
+  display: grid;
+  gap: var(--space-1);
+}
+.popover-title {
+  margin: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+.popover-arrow {
+  fill: var(--panel);
+}
+.menu-item {
+  display: grid;
+  text-align: left;
+  gap: 2px;
+  font-weight: 400;
+  border-color: transparent;
+  box-shadow: none;
+  background: transparent;
+}
+.menu-item:hover:not(:disabled) {
+  background: var(--panel-sunk);
+}
+.nature-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.nature-trigger .count {
+  margin-left: auto;
+  font-size: var(--text-md);
 }
 
 /* ---------- top bar ---------- */

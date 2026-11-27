@@ -9,9 +9,13 @@ export function ScoreSheet({ result, names }: { result: ScoreResult; names: stri
   const winners = result.ranking[0] ?? [];
   const headline =
     winners.length === 1 ? `${names[winners[0]!]} wins!` : `Shared win: ${winners.map((w) => names[w]).join(' & ')}`;
+  // R16: say so when the win came from the nature-token tie-break
+  const top = result.players[winners[0] ?? 0]!.total;
+  const tieBroken = winners.length === 1 && result.players.filter((p) => p.total === top).length > 1;
   return (
     <section className="score-sheet" aria-label="Final scores">
       <h2>{headline}</h2>
+      {tieBroken && <p className="muted small">Tied on points; more nature tokens left wins.</p>}
       <div className="table-wrap">
         <table>
           <thead>

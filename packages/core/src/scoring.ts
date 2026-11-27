@@ -110,6 +110,19 @@ const BEAR_A = [0, 4, 11, 19, 27];
 const ELK_A = [0, 2, 5, 9, 13];
 const SALMON_A = [0, 2, 4, 7, 11, 15, 20, 26];
 const HAWK_A = [0, 2, 5, 8, 11, 14, 18, 22, 26];
+const FOX_A = [0, 1, 2, 3, 4, 5];
+
+/**
+ * Points tables for the A cards, for display. Index = count (pairs, line length, run length,
+ * lonely hawks, species next to a fox); the last entry also applies to anything larger.
+ */
+export const CARD_A_POINTS: Readonly<Record<Wildlife, readonly number[]>> = {
+  bear: BEAR_A,
+  elk: ELK_A,
+  salmon: SALMON_A,
+  hawk: HAWK_A,
+  fox: FOX_A,
+};
 
 /** R10 Bear A: groups of exactly 2. More than 4 pairs scores as 4 (open question 3). */
 export function scoreBearA(tokens: TokenMap): number {

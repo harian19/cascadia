@@ -2,7 +2,7 @@ export * from './types.ts';
 export { createGame, TURNS_PER_PLAYER } from './setup.ts';
 export type { CreateGameOptions } from './setup.ts';
 export { validateMove, applyMove } from './moves.ts';
-export { score, largestCorridors, majorityBonuses } from './scoring.ts';
+export { score, largestCorridors, majorityBonuses, CARD_A_POINTS } from './scoring.ts';
 export { legalTileHexes, legalTokenHexes, isLegalTileHex } from './placement.ts';
 export { overpopulatedWildlife } from './market.ts';
 export { toPublic } from './view.ts';

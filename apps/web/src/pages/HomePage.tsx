@@ -1,4 +1,6 @@
 import { useNavigate } from 'react-router-dom';
+import { Icon } from '../ui/Icon.tsx';
+import { ScoringCards } from '../ui/ScoringCards.tsx';
 
 function newSeed(): string {
   const bytes = new Uint8Array(6);
@@ -10,15 +12,59 @@ export function HomePage() {
   const navigate = useNavigate();
   return (
     <main className="home">
-      <h1>Cascadia</h1>
-      <p className="muted">
-        Unofficial fan project. Cascadia is designed by Randy Flynn and published by Flatout Games; this project is
-        not affiliated with them.
-      </p>
-      <button type="button" className="primary" onClick={() => navigate(`/play/${newSeed()}`)}>
-        New 2-player game (same screen)
-      </button>
-      <p className="muted small">Players take turns on this device. A refresh keeps the game in this tab.</p>
+      <section className="hero">
+        <p className="eyebrow">
+          <Icon name="nature" /> A tile-laying game of habitats and wildlife
+        </p>
+        <h1>Cascadia</h1>
+        <p className="lede">
+          Build a landscape of mountains, forests, prairies, wetlands and rivers, and place bears, elk,
+          salmon, hawks and foxes so they score.
+        </p>
+        <div className="hero-actions">
+          <button type="button" className="primary big" onClick={() => navigate(`/play/${newSeed()}`)}>
+            New 2-player game
+          </button>
+          <span className="muted small">Both players share this screen. A refresh keeps the game.</span>
+        </div>
+      </section>
+
+      <div className="home-grid">
+        <section className="panel how-to" aria-labelledby="how-title">
+          <h2 id="how-title" className="panel-title">
+            How a turn works
+          </h2>
+          <ol>
+            <li>
+              <strong>Pick</strong> a tile and the token next to it from the market.
+            </li>
+            <li>
+              <strong>Place the tile</strong> touching your area, turned any way you like.
+            </li>
+            <li>
+              <strong>Place the token</strong> on any of your tiles that shows that animal, or put it back.
+            </li>
+            <li>
+              A token on a single-habitat <em>keystone</em> tile earns a <Icon name="nature" /> nature token. Spend
+              one to take any tile and any token, or to swap tokens.
+            </li>
+          </ol>
+          <p className="muted small">
+            After 20 turns each, score each animal's card, your largest area of each habitat (with a bonus for
+            the largest), and 1 point per unused nature token.
+          </p>
+        </section>
+        <ScoringCards layout="grid" />
+      </div>
+
+      <footer className="home-footer muted small">
+        Unofficial fan project. Cascadia is designed by Randy Flynn and published by Flatout Games; this
+        project isn't affiliated with them. Icons from{' '}
+        <a href="https://game-icons.net" target="_blank" rel="noreferrer">
+          game-icons.net
+        </a>{' '}
+        (CC BY 3.0).
+      </footer>
     </main>
   );
 }

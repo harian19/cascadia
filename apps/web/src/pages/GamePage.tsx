@@ -13,7 +13,9 @@ import { Market } from '../ui/Market.tsx';
 import { PlayerPanel } from '../ui/PlayerPanel.tsx';
 import { ScoreSheet } from '../ui/ScoreSheet.tsx';
 import { TurnBar } from '../ui/TurnBar.tsx';
-import { Icon } from '../ui/Icon.tsx';
+import { Dialog } from '../ui/Dialog.tsx';
+import { NatureMenu } from '../ui/NatureMenu.tsx';
+import { ScoringCards } from '../ui/ScoringCards.tsx';
 
 const STORAGE_PREFIX = 'cascadia:local:';
 
@@ -79,6 +81,10 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
   const viewingSelf = viewing === seat && !finished;
   const viewedBoard = state.players[viewing] ?? state.players[seat]!;
   const frame = boardFrame(viewedBoard);
+  const [showScores, setShowScores] = useState(finished);
+  useEffect(() => {
+    if (finished) setShowScores(true);
+  }, [finished]);
 
   const send = async (move: Move) => {
     const result = await client.submit(move);
@@ -118,12 +124,32 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
           <span className="chip">
             <span className="num">{state.tilesRemaining}</span> tiles left
           </span>
+          {finished && (
+            <button type="button" className="primary" onClick={() => setShowScores(true)}>
+              Final scores
+            </button>
+          )}
         </p>
       </header>
+
+      {finished && (
+        <Dialog open={showScores} onOpenChange={setShowScores} title="Game over" description="Final scores" wide>
+          <ScoreSheet result={scores} names={names} />
+          <div className="dialog-actions">
+            <button type="button" onClick={() => setShowScores(false)}>
+              Look at the boards
+            </button>
+            <Link className="button-link primary" to="/">
+              New game
+            </Link>
+          </div>
+        </Dialog>
+      )}
 
       <div className="game-grid">
         <aside className="side-left">
           <PlayerPanel state={state} scores={scores} names={names} viewing={viewing} onView={setViewing} />
+          <ScoringCards />
         </aside>
 
         <section className="board-area panel" aria-label="Player area">
@@ -142,8 +168,6 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
               </button>
             ))}
           </div>
-
-          {finished && <ScoreSheet result={scores} names={names} />}
 
           <BoardViewport
             contentWidth={frame.width}
@@ -238,27 +262,18 @@ function MarketActions({
           Replace selected ({draft.wipeSelection.length})
         </button>
       ) : (
-        stage === 'pick' &&
-        draft.mode === 'pair' &&
-        nature > 0 && (
-          <>
-            <button type="button" onClick={() => dispatch({ type: 'setMode', mode: 'naturePick' })}>
-              <Icon name="nature" /> Take any tile + token
-            </button>
-            <button type="button" onClick={() => dispatch({ type: 'setMode', mode: 'natureWipe' })}>
-              <Icon name="nature" /> Replace tokens
-            </button>
-          </>
-        )
+        <NatureMenu
+          count={nature}
+          disabled={!(stage === 'pick' && draft.mode === 'pair')}
+          onPickAny={() => dispatch({ type: 'setMode', mode: 'naturePick' })}
+          onReplaceTokens={() => dispatch({ type: 'setMode', mode: 'natureWipe' })}
+        />
       )}
       {draft.mode !== 'pair' && (
         <button type="button" onClick={() => dispatch({ type: 'reset' })}>
           Cancel
         </button>
       )}
-      <p className="muted small">
-        <Icon name="nature" /> {nature} nature token{nature === 1 ? '' : 's'}
-      </p>
     </div>
   );
 }

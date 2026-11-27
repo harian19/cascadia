@@ -672,6 +672,7 @@ button.big {
 }
 .score-sheet table {
   border-collapse: collapse;
+  width: 100%;
   min-width: 18rem;
 }
 .score-sheet th,
@@ -680,20 +681,91 @@ button.big {
   border-bottom: 1px solid var(--border);
   text-align: left;
 }
+.score-sheet thead th {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  text-align: right;
+  border-bottom: 2px solid var(--border-strong);
+}
 .score-sheet td {
   text-align: right;
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-md);
 }
-.score-sheet .total {
+/* thicker rule between sections, like the score pad */
+.score-sheet tbody + tbody,
+.score-sheet tfoot {
+  border-top: 2px solid var(--border-strong);
+}
+.row-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+.score-token {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  border: 1px solid var(--wl-rim);
+  font-size: 0.95em;
+}
+.score-token.nature {
+  background: var(--token-face);
+  color: var(--hab-forest);
+}
+.score-hex {
+  display: inline-block;
+  width: 1.45em;
+  height: 1.6em;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.score-sheet .subtotal th,
+.score-sheet .subtotal td {
+  background: var(--panel-sunk);
   font-weight: 700;
+}
+.score-sheet .subtotal th {
+  font-family: var(--font-display);
+}
+.habitat-cell {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+.bonus-box {
+  min-width: 1.6em;
+  padding: 0 var(--space-1);
+  border-left: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  text-align: center;
+  color: var(--ink-muted);
+}
+.bonus-box.has-bonus {
+  color: var(--accent);
+  font-weight: 700;
+}
+.score-sheet .total th {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
 }
 .score-sheet .total td {
   font-size: var(--text-lg);
+  font-weight: 700;
 }
-.bonus {
+.score-sheet .winner {
   color: var(--accent);
+}
+.score-sheet td.winner {
+  background: var(--accent-soft);
+}
+.score-note {
+  margin: var(--space-2) 0 0;
 }
 .swatch {
   display: inline-block;

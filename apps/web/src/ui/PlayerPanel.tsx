@@ -1,5 +1,5 @@
 import { TURNS_PER_PLAYER } from '@cascadia/core';
-import type { PublicGameState, ScoreResult } from '@cascadia/core';
+import type { PlayerIndex, PublicGameState, ScoreResult } from '@cascadia/core';
 import { Icon } from './Icon.tsx';
 
 export interface PlayerPanelProps {
@@ -7,12 +7,14 @@ export interface PlayerPanelProps {
   /** Final scores; null while the game is running (as in the physical game, scores are only counted at the end). */
   scores: ScoreResult | null;
   names: string[];
+  /** The seat this tab plays, or 'all' when everyone shares the screen. */
+  me: PlayerIndex | 'all';
   viewing: number;
   onView: (seat: number) => void;
 }
 
 /** One row per seat: whose turn it is, turns played, nature tokens, and the final score once the game is over. */
-export function PlayerPanel({ state, scores, names, viewing, onView }: PlayerPanelProps) {
+export function PlayerPanel({ state, scores, names, me, viewing, onView }: PlayerPanelProps) {
   const finished = state.status === 'finished';
   return (
     <section className="player-panel panel" aria-label="Players">
@@ -27,7 +29,7 @@ export function PlayerPanel({ state, scores, names, viewing, onView }: PlayerPan
                 className={`player-row ${toPlay ? 'to-play' : ''} ${viewing === seat ? 'viewing' : ''}`}
                 onClick={() => onView(seat)}
                 aria-pressed={viewing === seat}
-                aria-label={`${names[seat]}: ${scores ? `${scores.players[seat]!.total} points, ` : ''}${p.natureTokens} nature tokens, ${state.turnsTaken[seat]} of ${TURNS_PER_PLAYER} turns${toPlay ? ', to play' : ''}. Show their area.`}
+                aria-label={`${names[seat]}${seat === me ? ' (you)' : ''}: ${scores ? `${scores.players[seat]!.total} points, ` : ''}${p.natureTokens} nature tokens, ${state.turnsTaken[seat]} of ${TURNS_PER_PLAYER} turns${toPlay ? ', to play' : ''}. Show their area.`}
               >
                 <span className="player-name">
                   {names[seat]}
@@ -41,6 +43,7 @@ export function PlayerPanel({ state, scores, names, viewing, onView }: PlayerPan
                   <span title="Turns played">
                     {state.turnsTaken[seat]}/{TURNS_PER_PLAYER} turns
                   </span>
+                  {seat === me && <span className="you-mark">you</span>}
                 </span>
               </button>
             </li>

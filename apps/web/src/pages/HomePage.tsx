@@ -25,7 +25,12 @@ export function HomePage() {
           <button type="button" className="primary big" onClick={() => navigate(`/play/${newSeed()}`)}>
             New 2-player game
           </button>
-          <span className="muted small">Both players share this screen. A refresh keeps the game.</span>
+          <button type="button" className="big" onClick={() => navigate(`/play/${newSeed()}?player=1`)}>
+            New game, one tab per player
+          </button>
+          <span className="muted small">
+            Share one screen, or play each player in their own tab of this browser. A refresh keeps the game.
+          </span>
         </div>
       </section>
 

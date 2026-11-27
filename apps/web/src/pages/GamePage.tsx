@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useReducer, useState, useSyncExternalStore } from 'react';
 import type { Dispatch } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { overpopulatedWildlife, score } from '@cascadia/core';
-import type { GameState, Move, PublicGameState, SlotIndex } from '@cascadia/core';
-import { LocalGameClient } from '../client/LocalGameClient.ts';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { createGame, overpopulatedWildlife, score } from '@cascadia/core';
+import type { Move, PlayerIndex, PublicGameState, SlotIndex } from '@cascadia/core';
+import { SharedLocalGameClient, localStorageStore } from '../client/SharedLocalGameClient.ts';
 import type { GameClient } from '../client/GameClient.ts';
 import { EMPTY_DRAFT, describeDraft, draftReducer, draftToMove } from '../state/turnDraft.ts';
 import type { Draft, DraftAction } from '../state/turnDraft.ts';
@@ -20,32 +20,43 @@ import { Icon } from '../ui/Icon.tsx';
 import { NatureMenu } from '../ui/NatureMenu.tsx';
 import { ScoringCards } from '../ui/ScoringCards.tsx';
 
-const STORAGE_PREFIX = 'cascadia:local:';
+const STORAGE_PREFIX = 'cascadia:game:';
+const MAX_PLAYERS = 4;
 
-/** Restores a hot-seat game from this tab's sessionStorage so a refresh doesn't lose it. */
-function openLocalGame(seed: string): LocalGameClient {
-  const key = STORAGE_PREFIX + seed;
-  const save = (state: GameState) => {
-    try {
-      sessionStorage.setItem(key, JSON.stringify(state));
-    } catch {
-      // storage unavailable: the game still works, it just won't survive a refresh
-    }
-  };
-  try {
-    const saved = sessionStorage.getItem(key);
-    if (saved) return new LocalGameClient(JSON.parse(saved) as GameState, save);
-  } catch {
-    // fall through to a new game
-  }
-  return LocalGameClient.create(seed, 2, save);
+/** `?player=N` (1-based) makes this tab play one seat; without it, everyone plays here. */
+function parseSeat(raw: string | null): PlayerIndex | 'all' | 'invalid' {
+  if (raw === null) return 'all';
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 && n <= MAX_PLAYERS ? n - 1 : 'invalid';
 }
 
 const playerName = (seat: number) => `Player ${seat + 1}`;
 
 export function GamePage() {
   const { seed = 'default' } = useParams();
-  const client: GameClient = useMemo(() => openLocalGame(seed), [seed]);
+  const [params] = useSearchParams();
+  const me = parseSeat(params.get('player'));
+  if (me === 'invalid') return <BadSeat seed={seed} />;
+  return <GameLoader key={`${seed}:${me}`} seed={seed} me={me} />;
+}
+
+function BadSeat({ seed }: { seed: string }) {
+  return (
+    <main className="game">
+      <p>
+        That player number isn't in this game. Open it as <Link to={`/play/${seed}?player=1`}>Player 1</Link>,{' '}
+        <Link to={`/play/${seed}?player=2`}>Player 2</Link>, or <Link to={`/play/${seed}`}>everyone on one screen</Link>.
+      </p>
+    </main>
+  );
+}
+
+function GameLoader({ seed, me }: { seed: string; me: PlayerIndex | 'all' }) {
+  // The game lives in localStorage, so every tab with this seed shares it (and a refresh keeps it).
+  const client: GameClient = useMemo(
+    () => new SharedLocalGameClient(localStorageStore(STORAGE_PREFIX + seed), me, () => createGame(seed, 2)),
+    [seed, me],
+  );
   const state = useSyncExternalStore(
     (cb) => client.subscribe(cb),
     () => client.getState(),
@@ -53,16 +64,13 @@ export function GamePage() {
   const [draft, dispatch] = useReducer(draftReducer, EMPTY_DRAFT);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    dispatch({ type: 'reset' });
-    setError(null);
-  }, [client]);
-
   if (!state) return <p>Loading…</p>;
-  return <Game state={state} client={client} draft={draft} dispatch={dispatch} error={error} setError={setError} />;
+  if (me !== 'all' && me >= state.players.length) return <BadSeat seed={seed} />;
+  return <Game seed={seed} state={state} client={client} draft={draft} dispatch={dispatch} error={error} setError={setError} />;
 }
 
 interface GameProps {
+  seed: string;
   state: PublicGameState;
   client: GameClient;
   draft: Draft;
@@ -71,18 +79,36 @@ interface GameProps {
   setError: (e: string | null) => void;
 }
 
-function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
+function Game({ seed, state, client, draft, dispatch, error, setError }: GameProps) {
   const seat = state.currentPlayer;
+  const me = client.me;
+  // The seat this tab plays: its own, or (pass-and-play) whoever's turn it is.
+  const mySeat = me === 'all' ? seat : me;
+  const myTurn = me === 'all' || me === seat;
   const names = state.players.map((_, i) => playerName(i));
   const finished = state.status === 'finished';
   const view = describeDraft(draft, state);
   // Like the physical game, scores are only counted once the game is over.
   const scores = useMemo(() => (finished ? score(state) : null), [finished, state]);
 
-  // Hot-seat: the board follows whoever is to play; other areas can be looked at in between.
-  const [viewing, setViewing] = useState(seat);
-  useEffect(() => setViewing(seat), [seat]);
-  const viewingSelf = viewing === seat && !finished;
+  // Show this tab's own area whenever it becomes its turn; other areas can be looked at in between.
+  const [viewing, setViewing] = useState(mySeat);
+  useEffect(() => {
+    if (myTurn) setViewing(mySeat);
+  }, [seat, myTurn, mySeat]);
+  const viewingSelf = viewing === mySeat && myTurn && !finished;
+
+  // Any new state (this tab's move or another tab's) starts the turn plan afresh.
+  useEffect(() => dispatch({ type: 'reset' }), [state, dispatch]);
+
+  // Tell seat tabs apart, and flag when it's this tab's turn.
+  useEffect(() => {
+    const before = document.title;
+    if (me !== 'all') document.title = `${myTurn && !finished ? '● ' : ''}${playerName(me)} · Cascadia`;
+    return () => {
+      document.title = before;
+    };
+  }, [me, myTurn, finished]);
   const viewedBoard = state.players[viewing] ?? state.players[seat]!;
   const frame = boardFrame(viewedBoard);
   // Animation hooks driven by game events.
@@ -113,9 +139,9 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
   const send = async (move: Move) => {
     const result = await client.submit(move);
     if (result.ok) {
-      dispatch({ type: 'reset' });
       setError(null);
     } else {
+      if (result.error.code === 'STALE') dispatch({ type: 'reset' });
       setError(result.error.message);
     }
   };
@@ -163,8 +189,12 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
         <h1>
           <Link to="/">Cascadia</Link>
         </h1>
+        <SeatLinks seed={seed} count={state.players.length} me={me} />
         <p className="topbar-status" aria-live="polite">
-          <span className="chip">{finished ? 'Game over' : `${names[seat]} to play`}</span>
+          {me !== 'all' && <span className="chip you">You are {names[me]}</span>}
+          <span className="chip">
+            {finished ? 'Game over' : me !== 'all' && myTurn ? 'Your turn' : `${names[seat]} to play`}
+          </span>
           <span className="chip">
             <span className="num">{state.tilesRemaining}</span> tiles left
           </span>
@@ -192,7 +222,7 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
 
       <div className="game-grid">
         <aside className="side-left">
-          <PlayerPanel state={state} scores={scores} names={names} viewing={viewing} onView={setViewing} />
+          <PlayerPanel state={state} scores={scores} names={names} me={me} viewing={viewing} onView={setViewing} />
           <ScoringCards />
         </aside>
 
@@ -250,11 +280,15 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
             (viewingSelf ? (
               <TurnBar draft={draft} view={view} playerName={names[seat]!} error={error} dispatch={dispatch} onConfirm={confirmTurn} />
             ) : (
-              <div className="turnbar">
-                <span>You're looking at {names[viewing]}'s area.</span>
-                <button type="button" className="primary" onClick={() => setViewing(seat)}>
-                  Back to {names[seat]}
-                </button>
+              <div className="turnbar" aria-live="polite">
+                <span>
+                  {myTurn ? `You're looking at ${names[viewing]}'s area.` : `Waiting for ${names[seat]} to play…`}
+                </span>
+                {viewing !== mySeat && (
+                  <button type="button" className={myTurn ? 'primary' : ''} onClick={() => setViewing(mySeat)}>
+                    {me === 'all' ? `Back to ${names[mySeat]}` : 'Back to your area'}
+                  </button>
+                )}
               </div>
             ))}
         </section>
@@ -269,14 +303,14 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
                 tileSlot={draft.tileSlot}
                 tokenSlot={draft.tokenSlot}
                 wipeSelection={draft.wipeSelection}
-                disabled={false}
+                disabled={!myTurn}
                 onPickPair={(slot) => dispatch({ type: 'pickPair', slot })}
                 onPickTile={(slot) => dispatch({ type: 'pickTile', slot })}
                 onPickToken={(slot) => dispatch({ type: 'pickToken', slot })}
                 onToggleWipe={(slot) => dispatch({ type: 'toggleWipe', slot })}
                 tokenVersions={tokenVersions}
               />
-              <MarketActions state={state} draft={draft} stage={view.stage} dispatch={dispatch} send={send} />
+              {myTurn && <MarketActions state={state} draft={draft} stage={view.stage} dispatch={dispatch} send={send} />}
             </section>
           </aside>
         )}
@@ -337,5 +371,20 @@ function MarketActions({
         </button>
       )}
     </div>
+  );
+}
+
+/** Links that open each seat in its own tab, for playing (or testing) one player per tab. */
+function SeatLinks({ seed, count, me }: { seed: string; count: number; me: PlayerIndex | 'all' }) {
+  const seats = Array.from({ length: count }, (_, i) => i).filter((i) => i !== me);
+  return (
+    <nav className="seat-links small" aria-label="Open a player in a new tab">
+      <span className="muted">{me === 'all' ? 'One tab per player:' : 'Other players:'}</span>
+      {seats.map((i) => (
+        <a key={i} href={`#/play/${seed}?player=${i + 1}`} target="_blank" rel="noreferrer">
+          {playerName(i)} ↗
+        </a>
+      ))}
+    </nav>
   );
 }

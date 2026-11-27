@@ -1,6 +1,6 @@
 import { applyMove, createGame, toPublic } from '@cascadia/core';
-import type { GameState, Move, PlayerCount, PublicGameState, Result } from '@cascadia/core';
-import type { GameClient, Listener } from './GameClient.ts';
+import type { GameState, Move, PlayerCount, PublicGameState } from '@cascadia/core';
+import type { GameClient, Listener, SubmitResult } from './GameClient.ts';
 
 /**
  * Hot-seat game held in memory. It owns the full state (including the secret PRNG and tile
@@ -27,7 +27,7 @@ export class LocalGameClient implements GameClient {
     return this.publicState;
   }
 
-  async submit(move: Move): Promise<Result<void>> {
+  async submit(move: Move): Promise<SubmitResult> {
     const result = applyMove(this.state, move);
     if (!result.ok) return result;
     this.state = result.value.state;

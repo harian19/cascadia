@@ -194,7 +194,6 @@ function Game({ seed, state, client, draft, dispatch, error, setError }: GamePro
         <h1>
           <Link to="/">Cascadia</Link>
         </h1>
-        <SeatLinks seed={seed} names={names} me={me} />
         <p className="topbar-status" aria-live="polite">
           {me !== 'all' && <span className="chip you">You are {names[me]}</span>}
           <span className="chip">
@@ -409,21 +408,6 @@ function MarketActions({
         </button>
       )}
     </div>
-  );
-}
-
-/** Links that open each seat in its own tab, for playing (or testing) one player per tab. */
-function SeatLinks({ seed, names, me }: { seed: string; names: string[]; me: PlayerIndex | 'all' }) {
-  const seats = names.map((_, i) => i).filter((i) => i !== me);
-  return (
-    <nav className="seat-links small" aria-label="Open a player in a new tab">
-      <span className="muted">{me === 'all' ? 'One tab per player:' : 'Other players:'}</span>
-      {seats.map((i) => (
-        <a key={i} href={`#/play/${seed}?player=${i + 1}`} target="_blank" rel="noreferrer">
-          {names[i]} ↗
-        </a>
-      ))}
-    </nav>
   );
 }
 

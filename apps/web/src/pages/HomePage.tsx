@@ -14,10 +14,10 @@ function newSeed(): string {
 export function HomePage() {
   const navigate = useNavigate();
   const [names, setNames] = useState(() => lastUsedNames(2));
-  const start = (oneTabPerPlayer: boolean) => {
+  const start = () => {
     const seed = newSeed();
     saveStartingNames(seed, names);
-    navigate(`/play/${seed}${oneTabPerPlayer ? '?player=1' : ''}`);
+    navigate(`/play/${seed}`);
   };
   return (
     <main className="home">
@@ -34,7 +34,7 @@ export function HomePage() {
           className="new-game"
           onSubmit={(e) => {
             e.preventDefault();
-            start(false);
+            start();
           }}
         >
           <NameFields values={names} onChange={(seat, v) => setNames((n) => n.map((x, i) => (i === seat ? v : x)))} />
@@ -42,12 +42,9 @@ export function HomePage() {
             <button type="submit" className="primary big">
               New 2-player game
             </button>
-            <button type="button" className="big" onClick={() => start(true)}>
-              New game, one tab per player
-            </button>
           </div>
           <span className="muted small">
-            Share one screen, or play each player in their own tab of this browser. A refresh keeps the game.
+            Both players share this screen. A refresh keeps the game.
           </span>
         </form>
       </section>

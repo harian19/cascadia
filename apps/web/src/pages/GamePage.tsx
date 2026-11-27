@@ -76,7 +76,8 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
   const names = state.players.map((_, i) => playerName(i));
   const finished = state.status === 'finished';
   const view = describeDraft(draft, state);
-  const scores = useMemo(() => score(state), [state]);
+  // Like the physical game, scores are only counted once the game is over.
+  const scores = useMemo(() => (finished ? score(state) : null), [finished, state]);
 
   // Hot-seat: the board follows whoever is to play; other areas can be looked at in between.
   const [viewing, setViewing] = useState(seat);
@@ -177,7 +178,7 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
 
       {finished && (
         <Dialog open={showScores} onOpenChange={setShowScores} title="Game over" description="Final scores" wide>
-          <ScoreSheet result={scores} names={names} />
+          {scores && <ScoreSheet result={scores} names={names} />}
           <div className="dialog-actions">
             <button type="button" onClick={() => setShowScores(false)}>
               Look at the boards

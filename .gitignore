@@ -6,3 +6,5 @@ dist
 .DS_Store
 supabase/.temp
 docs/reference/
+.agents/
+skills-lock.json

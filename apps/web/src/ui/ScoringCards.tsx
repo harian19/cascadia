@@ -59,7 +59,7 @@ const CARDS: Record<Wildlife, CardInfo> = {
   },
   hawk: {
     title: 'Hawk · loners',
-    summary: 'Hawks with no hawk neighbour',
+    summary: 'Lone hawks',
     rule: 'Score for the number of hawks that are not next to any other hawk.',
     countLabel: 'Lonely hawks',
     example: [
@@ -72,7 +72,7 @@ const CARDS: Record<Wildlife, CardInfo> = {
   },
   fox: {
     title: 'Fox · variety',
-    summary: 'Different animals next to each fox',
+    summary: 'Variety of neighbours',
     rule: 'Each fox scores for the number of different species next to it. Other foxes count as a species too.',
     countLabel: 'Species next to it',
     example: [

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer, useState, useSyncExternalStore } from 'react';
 import type { Dispatch } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { TURNS_PER_PLAYER, overpopulatedWildlife, score } from '@cascadia/core';
+import { overpopulatedWildlife, score } from '@cascadia/core';
 import type { GameState, Move, PublicGameState } from '@cascadia/core';
 import { LocalGameClient } from '../client/LocalGameClient.ts';
 import type { GameClient } from '../client/GameClient.ts';
@@ -9,7 +9,9 @@ import { EMPTY_DRAFT, describeDraft, draftReducer, draftToMove } from '../state/
 import type { Draft, DraftAction } from '../state/turnDraft.ts';
 import { Board } from '../ui/Board.tsx';
 import { Market } from '../ui/Market.tsx';
+import { PlayerPanel } from '../ui/PlayerPanel.tsx';
 import { ScoreSheet } from '../ui/ScoreSheet.tsx';
+import { TurnBar } from '../ui/TurnBar.tsx';
 import { Icon } from '../ui/Icon.tsx';
 
 const STORAGE_PREFIX = 'cascadia:local:';
@@ -65,10 +67,15 @@ interface GameProps {
 
 function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
   const seat = state.currentPlayer;
-  const board = state.players[seat]!;
   const names = state.players.map((_, i) => playerName(i));
   const finished = state.status === 'finished';
-  const { stage, tileId, wildlife, tileTargets, tokenTargets } = describeDraft(draft, state);
+  const view = describeDraft(draft, state);
+  const scores = useMemo(() => score(state), [state]);
+
+  // Hot-seat: the board follows whoever is to play; other areas can be looked at in between.
+  const [viewing, setViewing] = useState(seat);
+  useEffect(() => setViewing(seat), [seat]);
+  const viewingSelf = viewing === seat && !finished;
 
   const send = async (move: Move) => {
     const result = await client.submit(move);
@@ -82,6 +89,7 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement) return;
       if (e.key === 'r' || e.key === 'R') dispatch({ type: 'rotate', by: e.shiftKey ? -1 : 1 });
       if (e.key === 'Escape') dispatch({ type: 'reset' });
     };
@@ -89,151 +97,161 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [dispatch]);
 
-  const canOverpopulationWipe =
-    !finished &&
-    stage === 'pick' &&
-    draft.mode === 'pair' &&
-    overpopulatedWildlife(state.market) !== null &&
-    !state.turn.overpopulationWipeUsed &&
-    state.turn.natureSpentThisTurn === 0;
-  const hasNature = board.natureTokens > 0;
-
   const confirmTurn = () => {
     const move = draftToMove(draft, state);
     if (move) void send(move);
   };
 
-  const instructions: Record<typeof stage, string> = {
-    pick:
-      draft.mode === 'naturePick'
-        ? 'Nature token: choose any tile and any token (from different slots).'
-        : draft.mode === 'natureWipe'
-          ? 'Nature token: choose the tokens to replace, then press "Replace selected".'
-          : 'Choose a tile + token pair from the market.',
-    tile: 'Click a highlighted space to place the tile. Rotate with the buttons or R / Shift+R.',
-    token: tokenTargets.length
-      ? `Click a highlighted tile to place the ${wildlife}, or return it to the bag.`
-      : `No tile can take the ${wildlife}: it goes back to the bag.`,
-    confirm: 'Check your placement, then confirm the turn.',
-  };
+  const targets = viewingSelf ? (view.stage === 'tile' ? view.tileTargets : view.stage === 'token' ? view.tokenTargets : []) : [];
 
   return (
     <main className="game">
-      <header className="game-header">
+      <header className="topbar">
         <h1>
-          <Link to="/">Cascadia</Link> <span className="muted">· local game</span>
+          <Link to="/">Cascadia</Link>
         </h1>
-        <p className="status" aria-live="polite">
-          {finished ? 'Game over' : `${names[seat]}'s turn`} · tiles left: {state.tilesRemaining} ·{' '}
-          {names.map((n, i) => `${n}: ${state.turnsTaken[i]}/${TURNS_PER_PLAYER}`).join(' · ')}
+        <p className="topbar-status" aria-live="polite">
+          <span className="chip">{finished ? 'Game over' : `${names[seat]} to play`}</span>
+          <span className="chip">
+            <span className="num">{state.tilesRemaining}</span> tiles left
+          </span>
         </p>
       </header>
 
-      {finished ? (
-        <ScoreSheet result={score(state)} names={names} />
-      ) : (
-        <section className="turn" aria-label="Your turn">
-          <Market
-            market={state.market}
-            mode={draft.mode}
-            tileSlot={draft.tileSlot}
-            tokenSlot={draft.tokenSlot}
-            wipeSelection={draft.wipeSelection}
-            disabled={false}
-            onPickPair={(slot) => dispatch({ type: 'pickPair', slot })}
-            onPickTile={(slot) => dispatch({ type: 'pickTile', slot })}
-            onPickToken={(slot) => dispatch({ type: 'pickToken', slot })}
-            onToggleWipe={(slot) => dispatch({ type: 'toggleWipe', slot })}
-          />
+      <div className="game-grid">
+        <aside className="side-left">
+          <PlayerPanel state={state} scores={scores} names={names} viewing={viewing} onView={setViewing} />
+        </aside>
 
-          <p className="instructions">{instructions[stage]}</p>
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-
-          <div className="actions">
-            {canOverpopulationWipe && (
-              <button type="button" onClick={() => void send({ type: 'overpopulationWipe', by: seat })}>
-                Replace the 3 matching tokens
-              </button>
-            )}
-            {stage === 'pick' && draft.mode === 'pair' && hasNature && (
-              <>
-                <button type="button" onClick={() => dispatch({ type: 'setMode', mode: 'naturePick' })}>
-                  Nature token: take any tile + token
-                </button>
-                <button type="button" onClick={() => dispatch({ type: 'setMode', mode: 'natureWipe' })}>
-                  Nature token: replace tokens
-                </button>
-              </>
-            )}
-            {draft.mode === 'natureWipe' && (
+        <section className="board-area panel" aria-label="Player area">
+          <div className="board-tabs" role="tablist" aria-label="Whose area to show">
+            {state.players.map((_, i) => (
               <button
+                key={i}
                 type="button"
-                disabled={draft.wipeSelection.length === 0}
-                onClick={() => void send({ type: 'natureWipe', by: seat, slots: draft.wipeSelection })}
+                role="tab"
+                aria-selected={viewing === i}
+                className={viewing === i ? 'active' : ''}
+                onClick={() => setViewing(i)}
               >
-                Replace selected ({draft.wipeSelection.length})
+                {names[i]}
+                {i === seat && !finished && <span className="dot" aria-label="to play" />}
               </button>
-            )}
-            {draft.tileAt && (
-              <>
-                <button type="button" onClick={() => dispatch({ type: 'rotate', by: -1 })} aria-label="Rotate tile anticlockwise">
-                  ⟲ Rotate
-                </button>
-                <button type="button" onClick={() => dispatch({ type: 'rotate', by: 1 })} aria-label="Rotate tile clockwise">
-                  Rotate ⟳
-                </button>
-              </>
-            )}
-            {stage === 'token' && (
-              <button type="button" onClick={() => dispatch({ type: 'declineToken' })}>
-                {wildlife && <Icon name={wildlife} />} Return the {wildlife ?? 'token'} to the bag
-              </button>
-            )}
-            {stage === 'confirm' && (
-              <button type="button" className="primary" onClick={confirmTurn}>
-                Confirm turn
-              </button>
-            )}
-            {(draft.mode !== 'pair' || stage !== 'pick') && (
-              <button type="button" onClick={() => dispatch({ type: 'reset' })}>
-                Cancel
-              </button>
-            )}
+            ))}
           </div>
-        </section>
-      )}
 
-      <section className="boards" aria-label="Player areas">
-        {state.players.map((p, i) => {
-          const active = !finished && i === seat;
-          return (
-            <div key={i} className={`player ${active ? 'active' : ''}`}>
-              <h2>
-                {names[i]}{' '}
-                <span className="muted">
-                  · <Icon name="nature" /> nature tokens: {p.natureTokens}
-                </span>
-              </h2>
-              <div className="board-scroll">
-                <Board
-                  board={p}
-                  label={`${names[i]}'s area`}
-                  size={active ? 36 : 24}
-                  targets={active ? (stage === 'tile' ? tileTargets : stage === 'token' ? tokenTargets : []) : []}
-                  targetKind={stage === 'token' ? 'token' : 'tile'}
-                  onTarget={(at) => dispatch(stage === 'token' ? { type: 'placeToken', at } : { type: 'placeTile', at })}
-                  pendingTile={active && draft.tileAt && tileId ? { at: draft.tileAt, tileId, rotation: draft.rotation } : null}
-                  pendingToken={active && draft.tokenAt && wildlife ? { at: draft.tokenAt, wildlife } : null}
-                />
+          {finished && <ScoreSheet result={scores} names={names} />}
+
+          <div className="board-stage">
+            <Board
+              board={state.players[viewing]!}
+              label={`${names[viewing]}'s area`}
+              targets={targets}
+              targetKind={view.stage === 'token' ? 'token' : 'tile'}
+              onTarget={(at) => dispatch(view.stage === 'token' ? { type: 'placeToken', at } : { type: 'placeTile', at })}
+              pendingTile={viewingSelf && draft.tileAt && view.tileId ? { at: draft.tileAt, tileId: view.tileId, rotation: draft.rotation } : null}
+              pendingToken={viewingSelf && draft.tokenAt && view.wildlife ? { at: draft.tokenAt, wildlife: view.wildlife } : null}
+            />
+          </div>
+
+          {!finished &&
+            (viewingSelf ? (
+              <TurnBar draft={draft} view={view} playerName={names[seat]!} error={error} dispatch={dispatch} onConfirm={confirmTurn} />
+            ) : (
+              <div className="turnbar">
+                <span>You're looking at {names[viewing]}'s area.</span>
+                <button type="button" className="primary" onClick={() => setViewing(seat)}>
+                  Back to {names[seat]}
+                </button>
               </div>
-            </div>
-          );
-        })}
-      </section>
+            ))}
+        </section>
+
+        {!finished && (
+          <aside className="side-right">
+            <section className="market-panel panel" aria-label="Market">
+              <h2 className="panel-title">Market</h2>
+              <Market
+                market={state.market}
+                mode={draft.mode}
+                tileSlot={draft.tileSlot}
+                tokenSlot={draft.tokenSlot}
+                wipeSelection={draft.wipeSelection}
+                disabled={false}
+                onPickPair={(slot) => dispatch({ type: 'pickPair', slot })}
+                onPickTile={(slot) => dispatch({ type: 'pickTile', slot })}
+                onPickToken={(slot) => dispatch({ type: 'pickToken', slot })}
+                onToggleWipe={(slot) => dispatch({ type: 'toggleWipe', slot })}
+              />
+              <MarketActions state={state} draft={draft} stage={view.stage} dispatch={dispatch} send={send} />
+            </section>
+          </aside>
+        )}
+      </div>
     </main>
+  );
+}
+
+function MarketActions({
+  state,
+  draft,
+  stage,
+  dispatch,
+  send,
+}: {
+  state: PublicGameState;
+  draft: Draft;
+  stage: string;
+  dispatch: Dispatch<DraftAction>;
+  send: (m: Move) => Promise<void>;
+}) {
+  const seat = state.currentPlayer;
+  const nature = state.players[seat]!.natureTokens;
+  const canWipeThree =
+    stage === 'pick' &&
+    draft.mode === 'pair' &&
+    overpopulatedWildlife(state.market) !== null &&
+    !state.turn.overpopulationWipeUsed &&
+    state.turn.natureSpentThisTurn === 0;
+
+  return (
+    <div className="market-actions">
+      {canWipeThree && (
+        <button type="button" onClick={() => void send({ type: 'overpopulationWipe', by: seat })}>
+          Replace the 3 matching tokens
+        </button>
+      )}
+      {draft.mode === 'natureWipe' ? (
+        <button
+          type="button"
+          className="primary"
+          disabled={draft.wipeSelection.length === 0}
+          onClick={() => void send({ type: 'natureWipe', by: seat, slots: draft.wipeSelection })}
+        >
+          Replace selected ({draft.wipeSelection.length})
+        </button>
+      ) : (
+        stage === 'pick' &&
+        draft.mode === 'pair' &&
+        nature > 0 && (
+          <>
+            <button type="button" onClick={() => dispatch({ type: 'setMode', mode: 'naturePick' })}>
+              <Icon name="nature" /> Take any tile + token
+            </button>
+            <button type="button" onClick={() => dispatch({ type: 'setMode', mode: 'natureWipe' })}>
+              <Icon name="nature" /> Replace tokens
+            </button>
+          </>
+        )
+      )}
+      {draft.mode !== 'pair' && (
+        <button type="button" onClick={() => dispatch({ type: 'reset' })}>
+          Cancel
+        </button>
+      )}
+      <p className="muted small">
+        <Icon name="nature" /> {nature} nature token{nature === 1 ? '' : 's'}
+      </p>
+    </div>
   );
 }

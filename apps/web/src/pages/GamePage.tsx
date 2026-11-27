@@ -22,6 +22,8 @@ import { NamesDialog } from '../ui/NameFields.tsx';
 import { useGameNames } from '../state/playerNames.ts';
 import { ScoringCards } from '../ui/ScoringCards.tsx';
 import { BoardsOverview } from '../ui/BoardsOverview.tsx';
+import { HelpDialog } from '../ui/HelpDialog.tsx';
+import { Legend } from '../ui/Legend.tsx';
 
 const STORAGE_PREFIX = 'cascadia:game:';
 const MAX_PLAYERS = 4;
@@ -89,6 +91,7 @@ function Game({ seed, state, client, draft, dispatch, error, setError }: GamePro
   const { names, typed, rename } = useGameNames(seed, state.players.length);
   const [editingNames, setEditingNames] = useState(false);
   const [overview, setOverview] = useState(false);
+  const [help, setHelp] = useState(false);
   // In one-tab-per-player mode you can only rename yourself, as it will be online.
   const canRename = (s: number) => me === 'all' || me === s;
   const finished = state.status === 'finished';
@@ -207,8 +210,15 @@ function Game({ seed, state, client, draft, dispatch, error, setError }: GamePro
               Final scores
             </button>
           )}
+          <button type="button" className="help-button" onClick={() => setHelp(true)}>
+            <span className="help-mark" aria-hidden>
+              ?
+            </span>
+            How to play
+          </button>
         </p>
       </header>
+      <HelpDialog open={help} onOpenChange={setHelp} />
 
       {finished && (
         <Dialog open={showScores} onOpenChange={setShowScores} title="Game over" description="Final scores" wide>
@@ -348,6 +358,17 @@ function Game({ seed, state, client, draft, dispatch, error, setError }: GamePro
                 tokenVersions={tokenVersions}
               />
               {myTurn && <MarketActions state={state} draft={draft} stage={view.stage} dispatch={dispatch} send={send} />}
+            </section>
+            <section className="legend-panel panel" aria-label="Legend">
+              <details open>
+                <summary>
+                  <h2 className="panel-title">Legend</h2>
+                </summary>
+                <Legend />
+                <button type="button" className="link-button small" onClick={() => setHelp(true)}>
+                  More help
+                </button>
+              </details>
             </section>
           </aside>
         )}

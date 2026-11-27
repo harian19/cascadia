@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { lastUsedNames, saveStartingNames } from '../state/playerNames.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { NameFields } from '../ui/NameFields.tsx';
+import { HowATurnWorks } from '../ui/Legend.tsx';
 import { ScoringCards } from '../ui/ScoringCards.tsx';
 
 function newSeed(): string {
@@ -54,25 +55,7 @@ export function HomePage() {
           <h2 id="how-title" className="panel-title">
             How a turn works
           </h2>
-          <ol>
-            <li>
-              <strong>Pick</strong> a tile and the token next to it from the market.
-            </li>
-            <li>
-              <strong>Place the tile</strong> touching your area, turned any way you like.
-            </li>
-            <li>
-              <strong>Place the token</strong> on any of your tiles that shows that animal, or put it back.
-            </li>
-            <li>
-              A token on a single-habitat <em>keystone</em> tile earns a <Icon name="nature" /> nature token. Spend
-              one to take any tile and any token, or to swap tokens.
-            </li>
-          </ol>
-          <p className="muted small">
-            After 20 turns each, score each animal's card, your largest area of each habitat (with a bonus for
-            the largest), and 1 point per unused nature token.
-          </p>
+          <HowATurnWorks />
         </section>
         <ScoringCards layout="grid" />
       </div>

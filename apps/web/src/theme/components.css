@@ -411,6 +411,151 @@ button.big {
 }
 .side-right {
   grid-area: market;
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* ---------- legend and help ---------- */
+.legend-panel {
+  padding: var(--space-4);
+}
+.legend {
+  display: grid;
+  gap: var(--space-3);
+}
+.legend-heading {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+.legend-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+}
+.legend-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.legend-list.symbols {
+  grid-template-columns: minmax(0, 1fr);
+}
+.legend-swatch {
+  flex: none;
+}
+.legend-text {
+  display: grid;
+}
+.legend.detailed .legend-list {
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+}
+.legend.detailed .legend-list.symbols {
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-3);
+}
+.legend.detailed .legend-list.symbols li {
+  align-items: flex-start;
+}
+.legend-panel .link-button {
+  margin-top: var(--space-3);
+}
+.legend-panel summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.legend-panel summary::-webkit-details-marker {
+  display: none;
+}
+.legend-panel summary .panel-title {
+  margin: 0;
+}
+.legend-panel summary::after {
+  content: '▾';
+  color: var(--ink-muted);
+  transition: transform 0.15s ease;
+}
+.legend-panel details:not([open]) summary::after {
+  transform: rotate(-90deg);
+}
+.legend-panel details[open] summary {
+  margin-bottom: var(--space-3);
+}
+/* on narrow screens the panel would push the board down; the help dialog has the same legend */
+@media (max-width: 999px) {
+  .legend-panel {
+    display: none;
+  }
+}
+.help-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+.help-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25em;
+  height: 1.25em;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--ink-on-accent);
+  font-weight: 700;
+  font-size: 0.85em;
+}
+.help-section + .help-section {
+  margin-top: var(--space-5);
+}
+.help-section > h3 {
+  font-size: var(--text-lg);
+  margin: 0 0 var(--space-2);
+}
+.turn-steps {
+  padding-left: 1.25rem;
+  margin: 0 0 var(--space-2);
+}
+.turn-steps li + li {
+  margin-top: var(--space-1);
+}
+.controls-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--text-sm);
+}
+.controls-table th,
+.controls-table td {
+  text-align: left;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.controls-table th {
+  white-space: nowrap;
+  font-weight: 400;
+}
+kbd {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  padding: 1px var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-sunk);
 }
 
 @media (max-width: 999px) {

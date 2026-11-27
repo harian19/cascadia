@@ -11,10 +11,11 @@ export interface PlayerPanelProps {
   me: PlayerIndex | 'all';
   viewing: number;
   onView: (seat: number) => void;
+  onEditNames: () => void;
 }
 
 /** One row per seat: whose turn it is, turns played, nature tokens, and the final score once the game is over. */
-export function PlayerPanel({ state, scores, names, me, viewing, onView }: PlayerPanelProps) {
+export function PlayerPanel({ state, scores, names, me, viewing, onView, onEditNames }: PlayerPanelProps) {
   const finished = state.status === 'finished';
   return (
     <section className="player-panel panel" aria-label="Players">
@@ -50,7 +51,12 @@ export function PlayerPanel({ state, scores, names, me, viewing, onView }: Playe
           );
         })}
       </ul>
-      <p className="muted small">{scores ? 'Final scores.' : 'Scores are counted at the end of the game.'}</p>
+      <div className="player-panel-foot">
+        <p className="muted small">{scores ? 'Final scores.' : 'Scores are counted at the end of the game.'}</p>
+        <button type="button" className="link-button small" onClick={onEditNames}>
+          {me === 'all' ? 'Edit names' : 'Edit your name'}
+        </button>
+      </div>
     </section>
   );
 }

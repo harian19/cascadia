@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { lastUsedNames, saveStartingNames } from '../state/playerNames.ts';
 import { Icon } from '../ui/Icon.tsx';
+import { NameFields } from '../ui/NameFields.tsx';
 import { ScoringCards } from '../ui/ScoringCards.tsx';
 
 function newSeed(): string {
@@ -10,6 +13,12 @@ function newSeed(): string {
 
 export function HomePage() {
   const navigate = useNavigate();
+  const [names, setNames] = useState(() => lastUsedNames(2));
+  const start = (oneTabPerPlayer: boolean) => {
+    const seed = newSeed();
+    saveStartingNames(seed, names);
+    navigate(`/play/${seed}${oneTabPerPlayer ? '?player=1' : ''}`);
+  };
   return (
     <main className="home">
       <section className="hero">
@@ -21,17 +30,26 @@ export function HomePage() {
           Build a landscape of mountains, forests, prairies, wetlands and rivers, and place bears, elk,
           salmon, hawks and foxes so they score.
         </p>
-        <div className="hero-actions">
-          <button type="button" className="primary big" onClick={() => navigate(`/play/${newSeed()}`)}>
-            New 2-player game
-          </button>
-          <button type="button" className="big" onClick={() => navigate(`/play/${newSeed()}?player=1`)}>
-            New game, one tab per player
-          </button>
+        <form
+          className="new-game"
+          onSubmit={(e) => {
+            e.preventDefault();
+            start(false);
+          }}
+        >
+          <NameFields values={names} onChange={(seat, v) => setNames((n) => n.map((x, i) => (i === seat ? v : x)))} />
+          <div className="hero-actions">
+            <button type="submit" className="primary big">
+              New 2-player game
+            </button>
+            <button type="button" className="big" onClick={() => start(true)}>
+              New game, one tab per player
+            </button>
+          </div>
           <span className="muted small">
             Share one screen, or play each player in their own tab of this browser. A refresh keeps the game.
           </span>
-        </div>
+        </form>
       </section>
 
       <div className="home-grid">

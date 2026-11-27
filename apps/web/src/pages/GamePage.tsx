@@ -18,6 +18,8 @@ import * as motion from 'motion/react-m';
 import { Dialog } from '../ui/Dialog.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { NatureMenu } from '../ui/NatureMenu.tsx';
+import { NamesDialog } from '../ui/NameFields.tsx';
+import { useGameNames } from '../state/playerNames.ts';
 import { ScoringCards } from '../ui/ScoringCards.tsx';
 
 const STORAGE_PREFIX = 'cascadia:game:';
@@ -29,8 +31,6 @@ function parseSeat(raw: string | null): PlayerIndex | 'all' | 'invalid' {
   const n = Number(raw);
   return Number.isInteger(n) && n >= 1 && n <= MAX_PLAYERS ? n - 1 : 'invalid';
 }
-
-const playerName = (seat: number) => `Player ${seat + 1}`;
 
 export function GamePage() {
   const { seed = 'default' } = useParams();
@@ -85,7 +85,10 @@ function Game({ seed, state, client, draft, dispatch, error, setError }: GamePro
   // The seat this tab plays: its own, or (pass-and-play) whoever's turn it is.
   const mySeat = me === 'all' ? seat : me;
   const myTurn = me === 'all' || me === seat;
-  const names = state.players.map((_, i) => playerName(i));
+  const { names, typed, rename } = useGameNames(seed, state.players.length);
+  const [editingNames, setEditingNames] = useState(false);
+  // In one-tab-per-player mode you can only rename yourself, as it will be online.
+  const canRename = (s: number) => me === 'all' || me === s;
   const finished = state.status === 'finished';
   const view = describeDraft(draft, state);
   // Like the physical game, scores are only counted once the game is over.
@@ -104,11 +107,11 @@ function Game({ seed, state, client, draft, dispatch, error, setError }: GamePro
   // Tell seat tabs apart, and flag when it's this tab's turn.
   useEffect(() => {
     const before = document.title;
-    if (me !== 'all') document.title = `${myTurn && !finished ? '● ' : ''}${playerName(me)} · Cascadia`;
+    if (me !== 'all') document.title = `${myTurn && !finished ? '● ' : ''}${names[me]} · Cascadia`;
     return () => {
       document.title = before;
     };
-  }, [me, myTurn, finished]);
+  }, [me, myTurn, finished, names]);
   const viewedBoard = state.players[viewing] ?? state.players[seat]!;
   const frame = boardFrame(viewedBoard);
   // Animation hooks driven by game events.
@@ -189,7 +192,7 @@ function Game({ seed, state, client, draft, dispatch, error, setError }: GamePro
         <h1>
           <Link to="/">Cascadia</Link>
         </h1>
-        <SeatLinks seed={seed} count={state.players.length} me={me} />
+        <SeatLinks seed={seed} names={names} me={me} />
         <p className="topbar-status" aria-live="polite">
           {me !== 'all' && <span className="chip you">You are {names[me]}</span>}
           <span className="chip">
@@ -222,7 +225,25 @@ function Game({ seed, state, client, draft, dispatch, error, setError }: GamePro
 
       <div className="game-grid">
         <aside className="side-left">
-          <PlayerPanel state={state} scores={scores} names={names} me={me} viewing={viewing} onView={setViewing} />
+          <PlayerPanel
+            state={state}
+            scores={scores}
+            names={names}
+            me={me}
+            viewing={viewing}
+            onView={setViewing}
+            onEditNames={() => setEditingNames(true)}
+          />
+          <NamesDialog
+            open={editingNames}
+            onOpenChange={setEditingNames}
+            typed={typed}
+            editable={canRename}
+            onSave={(next) => {
+              next.forEach((n, s) => canRename(s) && n !== typed[s] && rename(s, n));
+              setEditingNames(false);
+            }}
+          />
           <ScoringCards />
         </aside>
 
@@ -375,14 +396,14 @@ function MarketActions({
 }
 
 /** Links that open each seat in its own tab, for playing (or testing) one player per tab. */
-function SeatLinks({ seed, count, me }: { seed: string; count: number; me: PlayerIndex | 'all' }) {
-  const seats = Array.from({ length: count }, (_, i) => i).filter((i) => i !== me);
+function SeatLinks({ seed, names, me }: { seed: string; names: string[]; me: PlayerIndex | 'all' }) {
+  const seats = names.map((_, i) => i).filter((i) => i !== me);
   return (
     <nav className="seat-links small" aria-label="Open a player in a new tab">
       <span className="muted">{me === 'all' ? 'One tab per player:' : 'Other players:'}</span>
       {seats.map((i) => (
         <a key={i} href={`#/play/${seed}?player=${i + 1}`} target="_blank" rel="noreferrer">
-          {playerName(i)} ↗
+          {names[i]} ↗
         </a>
       ))}
     </nav>

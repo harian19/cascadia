@@ -1,4 +1,4 @@
-import { hexKey, parseHexKey } from '@cascadia/core';
+import { hexKey, legalTileHexes, parseHexKey } from '@cascadia/core';
 import type { Hex, PlayerBoard, Rotation, Wildlife } from '@cascadia/core';
 import { HEX_SIZE, TileShape, hexCenter, hexPoints } from './hexDraw.tsx';
 
@@ -14,16 +14,23 @@ export interface BoardProps {
   size?: number;
 }
 
-export function Board({ board, label, targets = [], targetKind, onTarget, pendingTile, pendingToken, size = HEX_SIZE }: BoardProps) {
-  const placed = Object.entries(board.tiles).map(([k, t]) => ({ at: parseHexKey(k), ...t }));
-  const all = [...placed.map((p) => p.at), ...targets, ...(pendingTile ? [pendingTile.at] : [])];
-  const xs = all.map((h) => hexCenter(h, size).x);
-  const ys = all.map((h) => hexCenter(h, size).y);
-  const pad = size * 1.2;
+/**
+ * The board's drawing frame: every placed tile plus the ring of empty spaces around them.
+ * Targets and the pending tile always sit inside it, so the frame doesn't move mid-turn.
+ */
+export function boardFrame(board: PlayerBoard, size = HEX_SIZE) {
+  const hexes = [...Object.keys(board.tiles).map(parseHexKey), ...legalTileHexes(board)];
+  const xs = hexes.map((h) => hexCenter(h, size).x);
+  const ys = hexes.map((h) => hexCenter(h, size).y);
+  const pad = size * 1.1;
   const minX = Math.min(...xs) - pad;
   const minY = Math.min(...ys) - pad;
-  const width = Math.max(...xs) - minX + pad;
-  const height = Math.max(...ys) - minY + pad;
+  return { minX, minY, width: Math.max(...xs) - minX + pad, height: Math.max(...ys) - minY + pad };
+}
+
+export function Board({ board, label, targets = [], targetKind, onTarget, pendingTile, pendingToken, size = HEX_SIZE }: BoardProps) {
+  const placed = Object.entries(board.tiles).map(([k, t]) => ({ at: parseHexKey(k), ...t }));
+  const { minX, minY, width, height } = boardFrame(board, size);
 
   return (
     <svg

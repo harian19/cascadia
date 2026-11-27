@@ -7,7 +7,8 @@ import { LocalGameClient } from '../client/LocalGameClient.ts';
 import type { GameClient } from '../client/GameClient.ts';
 import { EMPTY_DRAFT, describeDraft, draftReducer, draftToMove } from '../state/turnDraft.ts';
 import type { Draft, DraftAction } from '../state/turnDraft.ts';
-import { Board } from '../ui/Board.tsx';
+import { Board, boardFrame } from '../ui/Board.tsx';
+import { BoardViewport } from '../ui/BoardViewport.tsx';
 import { Market } from '../ui/Market.tsx';
 import { PlayerPanel } from '../ui/PlayerPanel.tsx';
 import { ScoreSheet } from '../ui/ScoreSheet.tsx';
@@ -76,6 +77,8 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
   const [viewing, setViewing] = useState(seat);
   useEffect(() => setViewing(seat), [seat]);
   const viewingSelf = viewing === seat && !finished;
+  const viewedBoard = state.players[viewing] ?? state.players[seat]!;
+  const frame = boardFrame(viewedBoard);
 
   const send = async (move: Move) => {
     const result = await client.submit(move);
@@ -142,9 +145,13 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
 
           {finished && <ScoreSheet result={scores} names={names} />}
 
-          <div className="board-stage">
+          <BoardViewport
+            contentWidth={frame.width}
+            contentHeight={frame.height}
+            fitKey={`${viewing}:${Object.keys(viewedBoard.tiles).length}`}
+          >
             <Board
-              board={state.players[viewing]!}
+              board={viewedBoard}
               label={`${names[viewing]}'s area`}
               targets={targets}
               targetKind={view.stage === 'token' ? 'token' : 'tile'}
@@ -152,7 +159,7 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
               pendingTile={viewingSelf && draft.tileAt && view.tileId ? { at: draft.tileAt, tileId: view.tileId, rotation: draft.rotation } : null}
               pendingToken={viewingSelf && draft.tokenAt && view.wildlife ? { at: draft.tokenAt, wildlife: view.wildlife } : null}
             />
-          </div>
+          </BoardViewport>
 
           {!finished &&
             (viewingSelf ? (

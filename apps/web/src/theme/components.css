@@ -1,0 +1,186 @@
+#root {
+  padding: var(--space-4);
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+/* ---------- home ---------- */
+.home {
+  max-width: 40rem;
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  padding-block: var(--space-6);
+}
+.home h1 {
+  font-size: var(--text-2xl);
+}
+
+/* ---------- game header ---------- */
+.game-header h1 {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-1);
+}
+.game-header h1 a {
+  text-decoration: none;
+}
+.status {
+  margin: 0 0 var(--space-4);
+  color: var(--ink-muted);
+}
+
+/* ---------- turn area ---------- */
+.turn {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.market {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  border: 2px solid transparent;
+  background: var(--panel-sunk);
+}
+.slot.selected {
+  border-color: var(--accent);
+}
+.slot-tile,
+.slot-token {
+  padding: var(--space-1);
+  line-height: 0;
+  box-shadow: none;
+  background: transparent;
+  border-color: transparent;
+}
+.slot-tile.selected,
+.slot-token.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.empty {
+  display: inline-block;
+  width: 64px;
+  line-height: 64px;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+.instructions {
+  margin: var(--space-4) 0 var(--space-2);
+}
+.error {
+  color: var(--danger);
+  margin: 0 0 var(--space-2);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ---------- boards ---------- */
+.boards {
+  display: grid;
+  gap: var(--space-4);
+}
+.player {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  padding: var(--space-3) var(--space-4);
+}
+.player.active {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-2);
+}
+.player h2 {
+  font-size: var(--text-lg);
+  margin: var(--space-1) 0 var(--space-2);
+}
+.board-scroll {
+  overflow-x: auto;
+}
+.board {
+  display: block;
+  max-width: none;
+}
+.target polygon {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  cursor: pointer;
+}
+.target:hover polygon {
+  fill: rgba(194, 87, 26, 0.32);
+}
+
+/* ---------- score sheet ---------- */
+.score-sheet {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.score-sheet h2 {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-3);
+}
+.table-wrap {
+  overflow-x: auto;
+}
+.score-sheet table {
+  border-collapse: collapse;
+  min-width: 18rem;
+}
+.score-sheet th,
+.score-sheet td {
+  padding: var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.score-sheet td {
+  text-align: right;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-md);
+}
+.score-sheet .total {
+  font-weight: 700;
+}
+.score-sheet .total td {
+  font-size: var(--text-lg);
+}
+.bonus {
+  color: var(--accent);
+}
+.swatch {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 2px;
+  vertical-align: middle;
+}

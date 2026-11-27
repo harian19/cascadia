@@ -24,3 +24,11 @@ npm test           # run tests
 npm run typecheck  # typecheck all workspaces
 npm run build      # build the web app
 ```
+
+## Credits
+
+- Wildlife and nature icons: [game-icons.net](https://game-icons.net) (bear-head, deer-head,
+  salmon, eagle-head, fox-head, pine-tree), licensed
+  [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Regenerate with
+  `node apps/web/scripts/extract-icons.mjs`.
+- Fonts: Zilla Slab and Inter (SIL Open Font License), self-hosted via Fontsource.

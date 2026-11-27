@@ -14,7 +14,7 @@ import { Board } from '../ui/Board.tsx';
 import { Market } from '../ui/Market.tsx';
 import type { MarketMode } from '../ui/Market.tsx';
 import { ScoreSheet } from '../ui/ScoreSheet.tsx';
-import { WILDLIFE_ICON } from '../ui/hexDraw.tsx';
+import { Icon } from '../ui/Icon.tsx';
 
 const STORAGE_PREFIX = 'cascadia:local:';
 
@@ -252,7 +252,7 @@ function Game({ state, client, draft, setDraft, error, setError }: GameProps) {
             )}
             {stage === 'token' && (
               <button type="button" onClick={() => setDraft((d) => ({ ...d, declineToken: true }))}>
-                Return {wildlife ? WILDLIFE_ICON[wildlife] : 'token'} to the bag
+                Return {wildlife ? <Icon name={wildlife} label={wildlife} /> : 'token'} to the bag
               </button>
             )}
             {stage === 'confirm' && (
@@ -275,7 +275,7 @@ function Game({ state, client, draft, setDraft, error, setError }: GameProps) {
           return (
             <div key={i} className={`player ${active ? 'active' : ''}`}>
               <h2>
-                {names[i]} <span className="muted">· 🌲 nature tokens: {p.natureTokens}</span>
+                {names[i]} <span className="muted">· <Icon name="nature" /> nature tokens: {p.natureTokens}</span>
               </h2>
               <div className="board-scroll">
                 <Board

@@ -1,6 +1,7 @@
 import { HABITATS, WILDLIFE } from '@cascadia/core';
 import type { ScoreResult } from '@cascadia/core';
-import { HABITAT_COLOR, WILDLIFE_ICON } from './hexDraw.tsx';
+import { HABITAT_COLOR } from './hexDraw.tsx';
+import { Icon } from './Icon.tsx';
 
 const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
@@ -27,7 +28,7 @@ export function ScoreSheet({ result, names }: { result: ScoreResult; names: stri
             {WILDLIFE.map((w) => (
               <tr key={w}>
                 <th scope="row">
-                  {WILDLIFE_ICON[w]} {cap(w)}
+                  <Icon name={w} /> {cap(w)}
                 </th>
                 {result.players.map((p, i) => (
                   <td key={i}>{p.wildlife[w]}</td>

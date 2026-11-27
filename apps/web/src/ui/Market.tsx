@@ -1,6 +1,6 @@
 import { SLOTS } from '@cascadia/core';
 import type { Market as MarketData, SlotIndex } from '@cascadia/core';
-import { HEX_SIZE, TileShape, WILDLIFE_ICON } from './hexDraw.tsx';
+import { HEX_SIZE, TileShape, TokenDisc } from './hexDraw.tsx';
 
 export type MarketMode = 'pair' | 'naturePick' | 'natureWipe';
 
@@ -53,7 +53,13 @@ export function Market(props: MarketProps) {
               onClick={tokenClick}
               aria-label={`Slot ${slot + 1} token${m.token ? `: ${m.token}` : ''}`}
             >
-              {m.token ? WILDLIFE_ICON[m.token] : '—'}
+              {m.token ? (
+                <svg viewBox="-20 -20 40 40" width={40} height={40} aria-hidden>
+                  <TokenDisc wildlife={m.token} cx={0} cy={0} r={17} />
+                </svg>
+              ) : (
+                '—'
+              )}
             </button>
           </div>
         );

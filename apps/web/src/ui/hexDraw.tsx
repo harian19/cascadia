@@ -1,23 +1,16 @@
 import { getTileDef, isKeystone } from '@cascadia/core';
 import type { Habitat, Hex, Rotation, Wildlife } from '@cascadia/core';
+import { SvgIcon } from './Icon.tsx';
 
 export const HABITAT_COLOR: Record<Habitat, string> = {
-  mountain: '#9a9fa6',
-  forest: '#2f6b3a',
-  prairie: '#dcbf55',
-  wetland: '#7aa983',
-  river: '#4a8fc9',
+  mountain: 'var(--hab-mountain)',
+  forest: 'var(--hab-forest)',
+  prairie: 'var(--hab-prairie)',
+  wetland: 'var(--hab-wetland)',
+  river: 'var(--hab-river)',
 };
 
-export const WILDLIFE_ICON: Record<Wildlife, string> = {
-  bear: '🐻',
-  elk: '🦌',
-  salmon: '🐟',
-  hawk: '🦅',
-  fox: '🦊',
-};
-
-export const HEX_SIZE = 32;
+export const HEX_SIZE = 36;
 const SQRT3 = Math.sqrt(3);
 
 /** Pixel centre of a pointy-top axial hex. */
@@ -40,6 +33,41 @@ function halfPoints(cx: number, cy: number, size: number, start: number): string
   return [0, 1, 2, 3].map((i) => corner(cx, cy, size, start + i)).join(' ');
 }
 
+/** A wooden wildlife disc. */
+export function TokenDisc({ wildlife, cx, cy, r }: { wildlife: Wildlife; cx: number; cy: number; r: number }) {
+  return (
+    <g>
+      <circle cx={cx} cy={cy + r * 0.08} r={r} fill="rgba(0,0,0,0.25)" />
+      <circle cx={cx} cy={cy} r={r} fill="var(--token-face)" stroke="var(--token-rim)" strokeWidth={r * 0.12} />
+      <SvgIcon name={wildlife} cx={cx} cy={cy} size={r * 1.45} color="var(--token-ink)" />
+    </g>
+  );
+}
+
+/** Small chips showing which wildlife a tile accepts. */
+function OptionChips({ wildlife, cx, cy, size }: { wildlife: Wildlife[]; cx: number; cy: number; size: number }) {
+  const r = size * (wildlife.length === 3 ? 0.2 : wildlife.length === 2 ? 0.23 : 0.3);
+  const gap = r * 2.15;
+  const positions =
+    wildlife.length === 3
+      ? [
+          { x: cx - gap / 2, y: cy - r * 0.9 },
+          { x: cx + gap / 2, y: cy - r * 0.9 },
+          { x: cx, y: cy + r * 1.0 },
+        ]
+      : wildlife.map((_, i) => ({ x: cx + (i - (wildlife.length - 1) / 2) * gap, y: cy }));
+  return (
+    <g>
+      {wildlife.map((w, i) => (
+        <g key={w}>
+          <circle cx={positions[i]!.x} cy={positions[i]!.y} r={r} fill="var(--token-face)" opacity={0.92} />
+          <SvgIcon name={w} cx={positions[i]!.x} cy={positions[i]!.y} size={r * 1.5} color="var(--token-ink)" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
 export interface TileShapeProps {
   tileId: string;
   rotation: Rotation;
@@ -55,7 +83,7 @@ export function TileShape({ tileId, rotation, token, cx, cy, size = HEX_SIZE, fa
   const def = getTileDef(tileId);
   const inner = size - 1;
   return (
-    <g opacity={faded ? 0.75 : 1}>
+    <g opacity={faded ? 0.8 : 1}>
       {def.habitats.length === 1 ? (
         <polygon points={hexPoints(cx, cy, inner)} fill={HABITAT_COLOR[def.habitats[0]]} />
       ) : (
@@ -64,21 +92,14 @@ export function TileShape({ tileId, rotation, token, cx, cy, size = HEX_SIZE, fa
           <polygon points={halfPoints(cx, cy, inner, rotation + 3)} fill={HABITAT_COLOR[def.habitats[1]]} />
         </>
       )}
-      <polygon points={hexPoints(cx, cy, inner)} fill="none" stroke="var(--tile-edge)" strokeWidth={1} />
+      <polygon points={hexPoints(cx, cy, inner)} fill="none" stroke="var(--tile-edge)" strokeWidth={1.25} />
       {isKeystone(def) && (
-        <circle cx={cx} cy={cy} r={size * 0.62} fill="none" stroke="var(--keystone)" strokeWidth={2} strokeDasharray="3 3" />
+        <polygon points={hexPoints(cx, cy, size * 0.8)} fill="none" stroke="var(--keystone-ring)" strokeWidth={1.5} />
       )}
       {token ? (
-        <>
-          <circle cx={cx} cy={cy} r={size * 0.45} fill="var(--token-bg)" stroke="var(--token-edge)" strokeWidth={1.5} />
-          <text x={cx} y={cy} fontSize={size * 0.55} textAnchor="middle" dominantBaseline="central">
-            {WILDLIFE_ICON[token]}
-          </text>
-        </>
+        <TokenDisc wildlife={token} cx={cx} cy={cy} r={size * 0.42} />
       ) : (
-        <text x={cx} y={cy} fontSize={size * (def.wildlife.length === 3 ? 0.3 : 0.38)} textAnchor="middle" dominantBaseline="central">
-          {def.wildlife.map((w) => WILDLIFE_ICON[w]).join('')}
-        </text>
+        <OptionChips wildlife={def.wildlife} cx={cx} cy={cy} size={size} />
       )}
     </g>
   );

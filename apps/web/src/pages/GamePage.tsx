@@ -13,7 +13,8 @@ import { Market } from '../ui/Market.tsx';
 import { PlayerPanel } from '../ui/PlayerPanel.tsx';
 import { ScoreSheet } from '../ui/ScoreSheet.tsx';
 import { TurnBar } from '../ui/TurnBar.tsx';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as motion from 'motion/react-m';
 import { Dialog } from '../ui/Dialog.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { NatureMenu } from '../ui/NatureMenu.tsx';
@@ -121,12 +122,32 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
+      // Dialogs and popovers own their keys (Esc closes them).
+      if (document.querySelector('[role="dialog"]')) return;
       if (e.key === 'r' || e.key === 'R') dispatch({ type: 'rotate', by: e.shiftKey ? -1 : 1 });
       if (e.key === 'Escape') dispatch({ type: 'reset' });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [dispatch]);
+
+  // Keyboard flow: when the focused control disappears (a target was used), move focus to the
+  // next thing to do instead of dropping it on <body>.
+  useEffect(() => {
+    // Wait until the current keystroke is fully handled, so it can't activate the new focus.
+    const id = window.setTimeout(() => {
+      if (document.activeElement && document.activeElement !== document.body) return;
+      const next =
+        view.stage === 'tile' || view.stage === 'token'
+          ? document.querySelector<HTMLElement>('.board-area .target') ??
+            document.querySelector<HTMLElement>('.turnbar .actions button')
+          : view.stage === 'confirm'
+            ? document.querySelector<HTMLElement>('.turnbar button.primary')
+            : null;
+      next?.focus({ preventScroll: true });
+    }, 50);
+    return () => window.clearTimeout(id);
+  }, [view.stage]);
 
   const confirmTurn = () => {
     const move = draftToMove(draft, state);

@@ -74,6 +74,8 @@
 
     --accent: #e0702f;
     --accent-hover: #ec8446;
+    /* white on this orange is ~3.3:1; near-black text gives ~5.7:1 */
+    --ink-on-accent: #1a120c;
     --accent-soft: rgba(224, 112, 47, 0.2);
     --danger: #f2867d;
 

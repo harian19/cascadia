@@ -1,6 +1,6 @@
 import { SLOTS } from '@cascadia/core';
 import type { Market as MarketData, SlotIndex } from '@cascadia/core';
-import { motion } from 'motion/react';
+import * as motion from 'motion/react-m';
 import type { DraftMode } from '../state/turnDraft.ts';
 import { HEX_SIZE, TileShape, TokenDisc } from './hexDraw.tsx';
 

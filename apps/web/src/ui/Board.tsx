@@ -1,6 +1,6 @@
 import { hexKey, legalTileHexes, parseHexKey } from '@cascadia/core';
 import type { Hex, PlayerBoard, Rotation, Wildlife } from '@cascadia/core';
-import { motion } from 'motion/react';
+import * as motion from 'motion/react-m';
 import { HEX_SIZE, TileShape, TokenDisc, hexCenter, hexPoints } from './hexDraw.tsx';
 
 export interface BoardProps {
@@ -101,7 +101,13 @@ export function Board({ board, label, targets = [], targetKind, onTarget, pendin
             tabIndex={0}
             aria-label={`${name} (${h.q}, ${h.r})`}
             onClick={() => onTarget?.(h)}
-            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onTarget?.(h)}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' && e.key !== ' ') return;
+              // Stop the same keystroke from also activating whatever gets focus next.
+              e.preventDefault();
+              e.stopPropagation();
+              onTarget?.(h);
+            }}
           >
             <polygon points={hexPoints(c.x, c.y, size - 3)} />
           </g>

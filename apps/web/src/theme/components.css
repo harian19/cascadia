@@ -468,7 +468,8 @@ button.big {
 }
 @media (max-width: 999px) {
   .viewport {
-    height: clamp(300px, 55vh, 600px);
+    /* short enough that market + board + sticky turn bar mostly fit one phone screen */
+    height: clamp(260px, 42svh, 520px);
   }
 }
 .board {

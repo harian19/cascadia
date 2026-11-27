@@ -24,7 +24,9 @@ export function BoardViewport({ contentWidth, contentHeight, fitKey, children }:
     const ro = new ResizeObserver(([entry]) => {
       if (!entry) return;
       const { width, height } = entry.contentRect;
-      setBox((b) => (b && Math.abs(b.w - width) < 8 && Math.abs(b.h - height) < 8 ? b : { w: width, h: height }));
+      // Re-fit on real resizes only: the board's height now follows the window, and the turn bar
+      // under it gaining or losing a line shouldn't reset the player's zoom.
+      setBox((b) => (b && Math.abs(b.w - width) < 8 && Math.abs(b.h - height) < 64 ? b : { w: width, h: height }));
     });
     ro.observe(el);
     return () => ro.disconnect();

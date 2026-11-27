@@ -255,7 +255,7 @@ function Game({ seed, state, client, draft, dispatch, error, setError }: GamePro
               setEditingNames(false);
             }}
           />
-          <ScoringCards />
+          <InfoTabs onHelp={() => setHelp(true)} />
         </aside>
 
         <section className="board-area panel" aria-label="Player area">
@@ -359,17 +359,6 @@ function Game({ seed, state, client, draft, dispatch, error, setError }: GamePro
               />
               {myTurn && <MarketActions state={state} draft={draft} stage={view.stage} dispatch={dispatch} send={send} />}
             </section>
-            <section className="legend-panel panel" aria-label="Legend">
-              <details open>
-                <summary>
-                  <h2 className="panel-title">Legend</h2>
-                </summary>
-                <Legend />
-                <button type="button" className="link-button small" onClick={() => setHelp(true)}>
-                  More help
-                </button>
-              </details>
-            </section>
           </aside>
         )}
       </div>
@@ -448,5 +437,46 @@ function OverviewIcon() {
       <polygon points={hex(5.5, 14.5)} />
       <polygon points={hex(14.5, 14.5)} />
     </svg>
+  );
+}
+
+/** Left-column panel with two tabs: the scoring cards, and the legend. */
+function InfoTabs({ onHelp }: { onHelp: () => void }) {
+  const [tab, setTab] = useState<'cards' | 'legend'>('cards');
+  const tabs = [
+    { id: 'cards', label: 'Scoring cards' },
+    { id: 'legend', label: 'Legend' },
+  ] as const;
+  return (
+    <section className="info-panel panel">
+      <div className="info-tabs" role="tablist" aria-label="Reference">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            id={`info-tab-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls="info-tabpanel"
+            className={tab === t.id ? 'active' : ''}
+            onClick={() => setTab(t.id)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div className="info-body" role="tabpanel" id="info-tabpanel" aria-labelledby={`info-tab-${tab}`}>
+        {tab === 'cards' ? (
+          <ScoringCards bare />
+        ) : (
+          <>
+            <Legend />
+            <button type="button" className="link-button small more-help" onClick={onHelp}>
+              More help
+            </button>
+          </>
+        )}
+      </div>
+    </section>
   );
 }

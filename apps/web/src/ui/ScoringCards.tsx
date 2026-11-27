@@ -166,11 +166,10 @@ function PointsTable({ wildlife }: { wildlife: Wildlife }) {
 }
 
 /** The five wildlife scoring cards; each opens a dialog with the rule, an example and the points. */
-export function ScoringCards({ layout = 'list' }: { layout?: 'list' | 'grid' }) {
+export function ScoringCards({ layout = 'list', bare }: { layout?: 'list' | 'grid'; bare?: boolean }) {
   const [open, setOpen] = useState<Wildlife | null>(null);
-  return (
-    <section className="scoring-cards panel" aria-label="Scoring cards">
-      <h2 className="panel-title">Scoring cards</h2>
+  const content = (
+    <>
       <ul className={`card-list ${layout}`}>
         {WILDLIFE.map((w) => (
           <li key={w}>
@@ -197,6 +196,14 @@ export function ScoringCards({ layout = 'list' }: { layout?: 'list' | 'grid' }) 
           <PointsTable wildlife={open} />
         </Dialog>
       )}
+    </>
+  );
+  // `bare`: just the cards, for a host panel that has its own heading (the game's side tabs).
+  if (bare) return content;
+  return (
+    <section className="scoring-cards panel" aria-label="Scoring cards">
+      <h2 className="panel-title">Scoring cards</h2>
+      {content}
     </section>
   );
 }

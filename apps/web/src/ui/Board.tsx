@@ -2,6 +2,8 @@ import { hexKey, legalTileHexes, parseHexKey } from '@cascadia/core';
 import type { Hex, PlayerBoard, Rotation, Wildlife } from '@cascadia/core';
 import * as motion from 'motion/react-m';
 import { HEX_SIZE, TileShape, TokenDisc, hexCenter, hexPoints } from './hexDraw.tsx';
+import { hoverTip } from './HoverTip.tsx';
+import { TileInfo } from './TileInfo.tsx';
 
 export interface BoardProps {
   board: PlayerBoard;
@@ -45,7 +47,9 @@ export function Board({ board, label, targets = [], targetKind, onTarget, pendin
       {placed.map((p) => {
         const c = hexCenter(p.at, size);
         return (
-          <TileShape key={hexKey(p.at)} tileId={p.tileId} rotation={p.rotation} token={p.token} cx={c.x} cy={c.y} size={size} />
+          <g key={hexKey(p.at)} {...hoverTip(() => <TileInfo tileId={p.tileId} token={p.token} />)}>
+            <TileShape tileId={p.tileId} rotation={p.rotation} token={p.token} cx={c.x} cy={c.y} size={size} />
+          </g>
         );
       })}
       {pendingTile && (
@@ -94,9 +98,12 @@ export function Board({ board, label, targets = [], targetKind, onTarget, pendin
       {targets.map((h) => {
         const c = hexCenter(h, size);
         const name = targetKind === 'token' ? 'Place token here' : 'Place tile here';
+        // Token targets sit over placed tiles: keep describing the tile underneath.
+        const under = board.tiles[hexKey(h)];
         return (
           <g
             key={`t-${hexKey(h)}`}
+            {...(under ? hoverTip(() => <TileInfo tileId={under.tileId} token={under.token} />) : {})}
             className={`target target-${targetKind ?? 'tile'}`}
             role="button"
             tabIndex={0}

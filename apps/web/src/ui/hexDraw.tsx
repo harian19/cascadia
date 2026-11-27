@@ -56,7 +56,7 @@ export function TokenDisc({
 }) {
   const { bg, ink } = wildlifeColors(wildlife);
   return (
-    <g>
+    <g className="token-disc">
       {highlight && <circle cx={cx} cy={cy} r={r * 1.22} fill="none" stroke="var(--accent)" strokeWidth={r * 0.16} />}
       <circle cx={cx} cy={cy} r={r} fill="var(--token-face)" filter="url(#token-shadow)" />
       <circle cx={cx} cy={cy} r={r * 0.82} fill={bg} stroke="var(--wl-rim)" strokeWidth={r * 0.06} />
@@ -104,7 +104,7 @@ export function TileShape({ tileId, rotation, token, cx, cy, size = HEX_SIZE, fa
   const def = getTileDef(tileId);
   const inner = size - 1;
   return (
-    <g opacity={faded ? 0.8 : 1}>
+    <g className="tile-shape" opacity={faded ? 0.8 : 1}>
       {def.habitats.length === 1 ? (
         <>
           <polygon points={hexPoints(cx, cy, inner)} fill={HABITAT_COLOR[def.habitats[0]]} />
@@ -118,7 +118,7 @@ export function TileShape({ tileId, rotation, token, cx, cy, size = HEX_SIZE, fa
           <polygon points={halfPoints(cx, cy, inner, rotation + 3)} fill={`url(#tex-${def.habitats[1]})`} />
         </>
       )}
-      <polygon points={hexPoints(cx, cy, inner)} fill="none" stroke="var(--tile-edge)" strokeWidth={1.25} />
+      <polygon className="tile-outline" points={hexPoints(cx, cy, inner)} fill="none" stroke="var(--tile-edge)" strokeWidth={1.25} />
       {isKeystone(def) && (
         <polygon points={hexPoints(cx, cy, size * 0.8)} fill="none" stroke="var(--keystone-ring)" strokeWidth={1.5} />
       )}

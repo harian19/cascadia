@@ -3,6 +3,8 @@ import type { Market as MarketData, SlotIndex } from '@cascadia/core';
 import * as motion from 'motion/react-m';
 import type { DraftMode } from '../state/turnDraft.ts';
 import { HEX_SIZE, TileShape, TokenDisc } from './hexDraw.tsx';
+import { hoverTip } from './HoverTip.tsx';
+import { TileInfo, TokenInfo } from './TileInfo.tsx';
 
 export interface MarketProps {
   market: MarketData;
@@ -42,6 +44,7 @@ export function Market(props: MarketProps) {
               onClick={tileClick}
               aria-label={`Slot ${slot + 1} tile`}
               aria-pressed={tileSelected}
+              {...(m.tileId ? hoverTip(() => <TileInfo tileId={m.tileId!} token={null} />) : {})}
             >
               {m.tileId ? (
                 <motion.svg
@@ -67,6 +70,7 @@ export function Market(props: MarketProps) {
               onClick={tokenClick}
               aria-label={`Slot ${slot + 1} token${m.token ? `: ${m.token}` : ''}`}
               aria-pressed={tokenSelected}
+              {...(m.token ? hoverTip(() => <TokenInfo wildlife={m.token!} />) : {})}
             >
               {m.token ? (
                 <motion.svg

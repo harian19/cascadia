@@ -843,6 +843,113 @@ button.big {
   vertical-align: middle;
 }
 
+/* ---------- hover: tiles, tokens and the info card ---------- */
+.tile-shape {
+  transition: filter 0.12s ease;
+}
+.tile-outline {
+  transition: stroke 0.12s ease, stroke-width 0.12s ease;
+}
+.token-disc {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.15s ease;
+}
+.board g:hover > .tile-shape,
+.slot-tile:not(:disabled):hover .tile-shape {
+  filter: brightness(1.08) saturate(1.05);
+}
+.board g:hover > .tile-shape .tile-outline,
+.slot-tile:hover .tile-outline {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.board g:hover > .tile-shape .token-disc,
+.slot-token:not(:disabled):hover .token-disc {
+  transform: scale(1.08);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile-shape,
+  .tile-outline,
+  .token-disc {
+    transition: none;
+  }
+}
+
+.hover-tip {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  max-width: 16rem;
+  padding: var(--space-2) var(--space-3);
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+  font-size: var(--text-sm);
+}
+.tip-body {
+  display: grid;
+  gap: var(--space-1);
+}
+.tip-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-md);
+}
+.tip-habitat,
+.tip-animal {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+.tip-amp {
+  color: var(--ink-muted);
+  font-weight: 400;
+  margin-right: var(--space-1);
+}
+.tip-swatch {
+  width: 0.85em;
+  height: 0.95em;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.tip-note {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+.tip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+.tip-label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+.tip-animals {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+.tip-token {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 50%;
+  border: 1px solid var(--wl-rim);
+  font-size: 0.9em;
+}
+
 /* ---------- floating notices ---------- */
 .board-area {
   position: relative;

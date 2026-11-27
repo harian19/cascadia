@@ -1,5 +1,6 @@
 import { SLOTS } from '@cascadia/core';
 import type { Market as MarketData, SlotIndex } from '@cascadia/core';
+import type { PointerEvent } from 'react';
 import * as motion from 'motion/react-m';
 import type { DraftMode } from '../state/turnDraft.ts';
 import { HEX_SIZE, TileShape, TokenDisc } from './hexDraw.tsx';
@@ -19,6 +20,9 @@ export interface MarketProps {
   onToggleWipe: (slot: SlotIndex) => void;
   /** Bumped per slot whenever its token is redrawn, so a same-species redraw still animates. */
   tokenVersions?: readonly number[];
+  /** Press handlers that start a drag, for slots whose tile / token can be dragged right now. */
+  grabTile?: (slot: SlotIndex) => ((e: PointerEvent) => void) | undefined;
+  grabToken?: (slot: SlotIndex) => ((e: PointerEvent) => void) | undefined;
 }
 
 const TILE = HEX_SIZE * 1.15;
@@ -33,13 +37,16 @@ export function Market(props: MarketProps) {
         const tileSelected = tileSlot === slot;
         const tokenSelected = tokenSlot === slot || wipeSelection.includes(slot);
         const tileClick = () => (mode === 'pair' ? props.onPickPair(slot) : props.onPickTile(slot));
+        const onGrabTile = props.grabTile?.(slot);
+        const onGrabToken = props.grabToken?.(slot);
         const tokenClick = () =>
           mode === 'pair' ? props.onPickPair(slot) : mode === 'naturePick' ? props.onPickToken(slot) : props.onToggleWipe(slot);
         return (
           <li key={slot} className={`slot ${tileSelected && tokenSelected ? 'selected' : ''}`}>
             <button
               type="button"
-              className={`slot-tile ${tileSelected ? 'selected' : ''}`}
+              className={`slot-tile ${tileSelected ? 'selected' : ''} ${onGrabTile ? 'draggable' : ''}`}
+              onPointerDown={onGrabTile}
               disabled={disabled || !m.tileId || mode === 'natureWipe'}
               onClick={tileClick}
               aria-label={`Slot ${slot + 1} tile`}
@@ -65,7 +72,8 @@ export function Market(props: MarketProps) {
             </button>
             <button
               type="button"
-              className={`slot-token ${tokenSelected ? 'selected' : ''}`}
+              className={`slot-token ${tokenSelected ? 'selected' : ''} ${onGrabToken ? 'draggable' : ''}`}
+              onPointerDown={onGrabToken}
               disabled={disabled || !m.token}
               onClick={tokenClick}
               aria-label={`Slot ${slot + 1} token${m.token ? `: ${m.token}` : ''}`}

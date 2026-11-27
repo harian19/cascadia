@@ -1,5 +1,6 @@
 import { hexKey, legalTileHexes, parseHexKey } from '@cascadia/core';
 import type { Hex, PlayerBoard, Rotation, Wildlife } from '@cascadia/core';
+import type { PointerEvent } from 'react';
 import * as motion from 'motion/react-m';
 import { HEX_SIZE, TileShape, TokenDisc, hexCenter, hexPoints } from './hexDraw.tsx';
 import { hoverTip } from './HoverTip.tsx';
@@ -14,6 +15,11 @@ export interface BoardProps {
   onTarget?: (h: Hex) => void;
   pendingTile?: { at: Hex; tileId: string; rotation: Rotation } | null;
   pendingToken?: { at: Hex; wildlife: Wildlife } | null;
+  /** Press handlers to drag this turn's tile / token to another space. */
+  onGrabTile?: (e: PointerEvent) => void;
+  onGrabToken?: (e: PointerEvent) => void;
+  /** "q,r" of the target a dragged piece is over, to highlight it. */
+  dropOver?: string | null;
   size?: number;
   /** Frame only the placed tiles (no room for new ones), for small read-only previews. */
   tight?: boolean;
@@ -35,7 +41,20 @@ export function boardFrame(board: PlayerBoard, size = HEX_SIZE, tight = false) {
   return { minX, minY, width: Math.max(...xs) - minX + pad, height: Math.max(...ys) - minY + pad };
 }
 
-export function Board({ board, label, targets = [], targetKind, onTarget, pendingTile, pendingToken, size = HEX_SIZE, tight }: BoardProps) {
+export function Board({
+  board,
+  label,
+  targets = [],
+  targetKind,
+  onTarget,
+  pendingTile,
+  pendingToken,
+  size = HEX_SIZE,
+  tight,
+  onGrabTile,
+  onGrabToken,
+  dropOver,
+}: BoardProps) {
   const placed = Object.entries(board.tiles).map(([k, t]) => ({ at: parseHexKey(k), ...t }));
   const { minX, minY, width, height } = boardFrame(board, size, tight);
 
@@ -59,7 +78,8 @@ export function Board({ board, label, targets = [], targetKind, onTarget, pendin
       {pendingTile && (
         <motion.g
           key={`pending-${hexKey(pendingTile.at)}`}
-          className="pending"
+          className={`pending ${onGrabTile ? 'drag-piece' : ''}`}
+          onPointerDown={onGrabTile}
           style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
           initial={{ opacity: 0, scale: 1.25 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -85,6 +105,8 @@ export function Board({ board, label, targets = [], targetKind, onTarget, pendin
       {pendingToken && (
         <motion.g
           key={`token-${hexKey(pendingToken.at)}`}
+          className={onGrabToken ? 'drag-piece' : undefined}
+          onPointerDown={onGrabToken}
           style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
           initial={{ opacity: 0, scale: 1.6, y: -10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -108,7 +130,10 @@ export function Board({ board, label, targets = [], targetKind, onTarget, pendin
           <g
             key={`t-${hexKey(h)}`}
             {...(under ? hoverTip(() => <TileInfo tileId={under.tileId} token={under.token} />) : {})}
-            className={`target target-${targetKind ?? 'tile'}`}
+            className={`target target-${targetKind ?? 'tile'} ${dropOver === `${h.q},${h.r}` ? 'drop-over' : ''}`}
+            data-drop={targetKind ?? 'tile'}
+            data-q={h.q}
+            data-r={h.r}
             role="button"
             tabIndex={0}
             aria-label={`${name} (${h.q}, ${h.r})`}

@@ -3,9 +3,10 @@ import { HowATurnWorks, Legend } from './Legend.tsx';
 
 const CONTROLS: [keys: string, what: string][] = [
   ['Click', 'Pick from the market, then click a highlighted space to place'],
-  ['R / Shift+R', 'Turn the tile clockwise / anticlockwise'],
+  ['Drag a piece', "Drag a market tile or token onto a highlighted space; drag this turn's tile or token to move it"],
+  ['R / Shift+R', 'Turn the tile clockwise / anticlockwise (also while dragging)'],
   ['Esc', 'Start your turn again'],
-  ['Drag, scroll, pinch', 'Move and zoom the board (or use + / − / fit)'],
+  ['Drag the board, scroll, pinch', 'Move and zoom the board (or use + / − / fit)'],
   ['Tab, Enter', 'Play with the keyboard: move between spaces and choose'],
   ['Hover', 'Point at any tile or token to see what it is'],
 ];

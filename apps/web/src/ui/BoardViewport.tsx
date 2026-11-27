@@ -48,7 +48,7 @@ export function BoardViewport({ contentWidth, contentHeight, fitKey, children }:
           limitToBounds={false}
           doubleClick={{ disabled: true }}
           wheel={{ step: 0.08 }}
-          panning={{ excluded: ['target'], velocityDisabled: true }}
+          panning={{ excluded: ['target', 'drag-piece'], velocityDisabled: true }}
         >
           {({ zoomIn, zoomOut, centerView }) => (
             <>

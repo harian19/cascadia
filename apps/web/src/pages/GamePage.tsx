@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useReducer, useState, useSyncExternalStore } from 'react';
-import type { Dispatch } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
+import type { Dispatch, PointerEvent as ReactPointerEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { createGame, overpopulatedWildlife, score } from '@cascadia/core';
-import type { Move, PlayerIndex, PublicGameState, SlotIndex } from '@cascadia/core';
+import type { Move, PlayerIndex, PublicGameState, SlotIndex, Wildlife } from '@cascadia/core';
 import { SharedLocalGameClient, localStorageStore } from '../client/SharedLocalGameClient.ts';
 import type { GameClient } from '../client/GameClient.ts';
 import { EMPTY_DRAFT, describeDraft, draftReducer, draftToMove } from '../state/turnDraft.ts';
 import type { Draft, DraftAction } from '../state/turnDraft.ts';
 import { Board, boardFrame } from '../ui/Board.tsx';
+import { DragProvider, useDrag } from '../ui/DragDrop.tsx';
+import { HEX_SIZE, TileShape, TokenDisc } from '../ui/hexDraw.tsx';
 import { BoardViewport } from '../ui/BoardViewport.tsx';
 import { Market } from '../ui/Market.tsx';
 import { PlayerPanel } from '../ui/PlayerPanel.tsx';
@@ -69,7 +71,11 @@ function GameLoader({ seed, me }: { seed: string; me: PlayerIndex | 'all' }) {
 
   if (!state) return <p>Loading…</p>;
   if (me !== 'all' && me >= state.players.length) return <BadSeat seed={seed} />;
-  return <Game seed={seed} state={state} client={client} draft={draft} dispatch={dispatch} error={error} setError={setError} />;
+  return (
+    <DragProvider>
+      <Game seed={seed} state={state} client={client} draft={draft} dispatch={dispatch} error={error} setError={setError} />
+    </DragProvider>
+  );
 }
 
 interface GameProps {
@@ -189,7 +195,66 @@ function Game({ seed, state, client, draft, dispatch, error, setError }: GamePro
     if (move) void send(move);
   };
 
-  const targets = viewingSelf ? (view.stage === 'tile' ? view.tileTargets : view.stage === 'token' ? view.tokenTargets : []) : [];
+  // ---- drag and drop (mouse / pen). Every drag ends in the same actions a click would. ----
+  const drag = useDrag();
+  const rotationRef = useRef(draft.rotation);
+  rotationRef.current = draft.rotation; // R during a drag turns the ghost too
+  const canPlay = myTurn && !finished;
+  const tileGhost = (tileId: string) => () => (
+    <svg viewBox={`${-HEX_SIZE} ${-HEX_SIZE} ${2 * HEX_SIZE} ${2 * HEX_SIZE}`} width={2 * HEX_SIZE} height={2 * HEX_SIZE}>
+      <TileShape tileId={tileId} rotation={rotationRef.current} token={null} cx={0} cy={0} />
+    </svg>
+  );
+  const tokenGhost = (w: Wildlife) => () => (
+    <svg viewBox="-22 -22 44 44" width={44} height={44}>
+      <TokenDisc wildlife={w} cx={0} cy={0} r={18} />
+    </svg>
+  );
+  const grabTile = (slot: SlotIndex) => {
+    const tileId = state.market[slot].tileId;
+    if (!canPlay || !tileId || draft.mode === 'natureWipe') return undefined;
+    return (e: ReactPointerEvent) =>
+      drag.begin(e, {
+        kind: 'tile',
+        ghost: tileGhost(tileId),
+        onStart: () => {
+          setViewing(mySeat);
+          if (draft.tileSlot !== slot) dispatch(draft.mode === 'pair' ? { type: 'pickPair', slot } : { type: 'pickTile', slot });
+        },
+        onDrop: (at) => dispatch({ type: 'placeTile', at }),
+      });
+  };
+  const grabToken = (slot: SlotIndex) => {
+    const w = state.market[slot].token;
+    // The token can only go down once its tile is placed, and only the one picked this turn.
+    if (!canPlay || !w || !draft.tileAt || slot !== draft.tokenSlot) return undefined;
+    return (e: ReactPointerEvent) =>
+      drag.begin(e, { kind: 'token', ghost: tokenGhost(w), onDrop: (at) => dispatch({ type: 'placeToken', at }) });
+  };
+  const grabPendingTile =
+    viewingSelf && view.tileId && draft.tileAt
+      ? (e: ReactPointerEvent) =>
+          drag.begin(e, { kind: 'tile', ghost: tileGhost(view.tileId!), onDrop: (at) => dispatch({ type: 'placeTile', at }) })
+      : undefined;
+  const grabPendingToken =
+    viewingSelf && view.wildlife && draft.tokenAt
+      ? (e: ReactPointerEvent) =>
+          drag.begin(e, { kind: 'token', ghost: tokenGhost(view.wildlife!), onDrop: (at) => dispatch({ type: 'placeToken', at }) })
+      : undefined;
+
+  // While dragging, show the spaces that kind of piece can go; otherwise follow the turn's stage.
+  const targets = viewingSelf
+    ? drag.kind === 'tile'
+      ? view.tileTargets
+      : drag.kind === 'token'
+        ? view.tokenTargets
+        : view.stage === 'tile'
+          ? view.tileTargets
+          : view.stage === 'token'
+            ? view.tokenTargets
+            : []
+    : [];
+  const targetKind = drag.kind ?? (view.stage === 'token' ? 'token' : 'tile');
 
   return (
     <main className="game">
@@ -299,8 +364,11 @@ function Game({ seed, state, client, draft, dispatch, error, setError }: GamePro
               board={viewedBoard}
               label={`${names[viewing]}'s area`}
               targets={targets}
-              targetKind={view.stage === 'token' ? 'token' : 'tile'}
-              onTarget={(at) => dispatch(view.stage === 'token' ? { type: 'placeToken', at } : { type: 'placeTile', at })}
+              targetKind={targetKind}
+              onTarget={(at) => dispatch(targetKind === 'token' ? { type: 'placeToken', at } : { type: 'placeTile', at })}
+              onGrabTile={grabPendingTile}
+              onGrabToken={grabPendingToken}
+              dropOver={drag.over}
               pendingTile={viewingSelf && draft.tileAt && view.tileId ? { at: draft.tileAt, tileId: view.tileId, rotation: draft.rotation } : null}
               pendingToken={viewingSelf && draft.tokenAt && view.wildlife ? { at: draft.tokenAt, wildlife: view.wildlife } : null}
             />
@@ -356,6 +424,8 @@ function Game({ seed, state, client, draft, dispatch, error, setError }: GamePro
                 onPickToken={(slot) => dispatch({ type: 'pickToken', slot })}
                 onToggleWipe={(slot) => dispatch({ type: 'toggleWipe', slot })}
                 tokenVersions={tokenVersions}
+                grabTile={grabTile}
+                grabToken={grabToken}
               />
               {myTurn && <MarketActions state={state} draft={draft} stage={view.stage} dispatch={dispatch} send={send} />}
             </section>

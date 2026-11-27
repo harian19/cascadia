@@ -16,9 +16,9 @@ function instruction(draft: Draft, view: DraftView): string {
     case 'pick':
       if (draft.mode === 'naturePick') return 'Nature token: pick any tile and any token from different slots.';
       if (draft.mode === 'natureWipe') return 'Nature token: select the tokens to replace.';
-      return 'Pick a tile and token pair from the market.';
+      return 'Pick a tile and token pair from the market, or drag the tile onto your area.';
     case 'tile':
-      return 'Place the tile on a highlighted space. Rotate with the buttons or R / Shift+R.';
+      return 'Click or drag the tile onto a highlighted space. Rotate with the buttons or R / Shift+R.';
     case 'token':
       return view.tokenTargets.length
         ? `Place the ${view.wildlife} on a highlighted tile, or return it to the bag.`

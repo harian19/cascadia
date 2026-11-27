@@ -876,6 +876,30 @@ kbd {
   stroke-dasharray: none;
 }
 
+/* ---------- drag and drop ---------- */
+.draggable,
+.drag-piece {
+  cursor: grab;
+}
+body.dragging,
+body.dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+.drag-ghost {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.05);
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+  opacity: 0.92;
+}
+.target.drop-over polygon {
+  fill: rgba(194, 87, 26, 0.45);
+  stroke-dasharray: none;
+  stroke-width: 3.5;
+}
+
 /* ---------- turn bar ---------- */
 .turnbar {
   display: flex;

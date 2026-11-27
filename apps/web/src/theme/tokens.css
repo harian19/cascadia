@@ -32,6 +32,19 @@
   --tile-edge: rgba(31, 45, 36, 0.4);
   --keystone-ring: rgba(255, 255, 255, 0.75);
 
+  /* wildlife token colours (as in the physical game), each with an icon colour that reads on it */
+  --wl-bear: #5b3a24;
+  --wl-bear-ink: #f6ead2;
+  --wl-elk: #b8995c;
+  --wl-elk-ink: #2e2414;
+  --wl-salmon: #d92f7a;
+  --wl-salmon-ink: #fff3f8;
+  --wl-hawk: #6dbde6;
+  --wl-hawk-ink: #1b2a35;
+  --wl-fox: #ea8a26;
+  --wl-fox-ink: #2e1a0c;
+  --wl-rim: rgba(0, 0, 0, 0.22);
+
   /* type */
   --font-display: 'Zilla Slab', Georgia, 'Times New Roman', serif;
   --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;

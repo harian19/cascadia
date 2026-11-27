@@ -102,9 +102,7 @@ button.big {
   width: 2.4rem;
   height: 2.4rem;
   border-radius: 50%;
-  background: var(--token-face);
-  color: var(--token-ink);
-  border: 2px solid var(--token-rim);
+  border: 2px solid var(--wl-rim);
 }
 .card-text {
   display: grid;

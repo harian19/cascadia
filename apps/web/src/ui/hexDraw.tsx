@@ -33,13 +33,16 @@ function halfPoints(cx: number, cy: number, size: number, start: number): string
   return [0, 1, 2, 3].map((i) => corner(cx, cy, size, start + i)).join(' ');
 }
 
-/** A wooden wildlife disc. */
+/** Fill and icon colours for a wildlife token, from the theme. */
+export const wildlifeColors = (w: Wildlife) => ({ bg: `var(--wl-${w})`, ink: `var(--wl-${w}-ink)` });
+
+/** A wooden wildlife disc in that animal's colour. */
 export function TokenDisc({ wildlife, cx, cy, r }: { wildlife: Wildlife; cx: number; cy: number; r: number }) {
   return (
     <g>
       <circle cx={cx} cy={cy + r * 0.08} r={r} fill="rgba(0,0,0,0.25)" />
-      <circle cx={cx} cy={cy} r={r} fill="var(--token-face)" stroke="var(--token-rim)" strokeWidth={r * 0.12} />
-      <SvgIcon name={wildlife} cx={cx} cy={cy} size={r * 1.45} color="var(--token-ink)" />
+      <circle cx={cx} cy={cy} r={r} fill={wildlifeColors(wildlife).bg} stroke="var(--wl-rim)" strokeWidth={r * 0.12} />
+      <SvgIcon name={wildlife} cx={cx} cy={cy} size={r * 1.45} color={wildlifeColors(wildlife).ink} />
     </g>
   );
 }
@@ -60,8 +63,8 @@ function OptionChips({ wildlife, cx, cy, size }: { wildlife: Wildlife[]; cx: num
     <g>
       {wildlife.map((w, i) => (
         <g key={w}>
-          <circle cx={positions[i]!.x} cy={positions[i]!.y} r={r} fill="var(--token-face)" opacity={0.92} />
-          <SvgIcon name={w} cx={positions[i]!.x} cy={positions[i]!.y} size={r * 1.5} color="var(--token-ink)" />
+          <circle cx={positions[i]!.x} cy={positions[i]!.y} r={r} fill={wildlifeColors(w).bg} stroke="var(--wl-rim)" strokeWidth={r * 0.1} />
+          <SvgIcon name={w} cx={positions[i]!.x} cy={positions[i]!.y} size={r * 1.5} color={wildlifeColors(w).ink} />
         </g>
       ))}
     </g>

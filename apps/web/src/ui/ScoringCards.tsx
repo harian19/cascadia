@@ -3,7 +3,7 @@ import { CARD_A_POINTS, WILDLIFE } from '@cascadia/core';
 import type { Hex, Wildlife } from '@cascadia/core';
 import { Dialog } from './Dialog.tsx';
 import { Icon } from './Icon.tsx';
-import { TokenDisc, hexCenter, hexPoints } from './hexDraw.tsx';
+import { TokenDisc, hexCenter, hexPoints, wildlifeColors } from './hexDraw.tsx';
 
 interface CardInfo {
   title: string;
@@ -141,7 +141,7 @@ export function ScoringCards({ layout = 'list' }: { layout?: 'list' | 'grid' }) 
         {WILDLIFE.map((w) => (
           <li key={w}>
             <button type="button" className={`card-face card-${w}`} onClick={() => setOpen(w)}>
-              <span className="card-icon">
+              <span className="card-icon" style={{ background: wildlifeColors(w).bg, color: wildlifeColors(w).ink }}>
                 <Icon name={w} size="1.6em" />
               </span>
               <span className="card-text">

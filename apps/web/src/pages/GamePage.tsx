@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useState, useSyncExternalStore } from '
 import type { Dispatch } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { overpopulatedWildlife, score } from '@cascadia/core';
-import type { GameState, Move, PublicGameState } from '@cascadia/core';
+import type { GameState, Move, PublicGameState, SlotIndex } from '@cascadia/core';
 import { LocalGameClient } from '../client/LocalGameClient.ts';
 import type { GameClient } from '../client/GameClient.ts';
 import { EMPTY_DRAFT, describeDraft, draftReducer, draftToMove } from '../state/turnDraft.ts';
@@ -13,7 +13,9 @@ import { Market } from '../ui/Market.tsx';
 import { PlayerPanel } from '../ui/PlayerPanel.tsx';
 import { ScoreSheet } from '../ui/ScoreSheet.tsx';
 import { TurnBar } from '../ui/TurnBar.tsx';
+import { AnimatePresence, motion } from 'motion/react';
 import { Dialog } from '../ui/Dialog.tsx';
+import { Icon } from '../ui/Icon.tsx';
 import { NatureMenu } from '../ui/NatureMenu.tsx';
 import { ScoringCards } from '../ui/ScoringCards.tsx';
 
@@ -81,6 +83,26 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
   const viewingSelf = viewing === seat && !finished;
   const viewedBoard = state.players[viewing] ?? state.players[seat]!;
   const frame = boardFrame(viewedBoard);
+  // Animation hooks driven by game events.
+  const [tokenVersions, setTokenVersions] = useState([0, 0, 0, 0]);
+  const [toasts, setToasts] = useState<{ id: number; player: number }[]>([]);
+  useEffect(
+    () =>
+      client.subscribe((_s, events) => {
+        for (const e of events) {
+          if (e.type === 'tokensWiped') {
+            setTokenVersions((v) => v.map((n, i) => (e.slots.includes(i as SlotIndex) ? n + 1 : n)));
+          }
+          if (e.type === 'natureTokenGained') {
+            const id = performance.now() + Math.random();
+            setToasts((t) => [...t, { id, player: e.player }]);
+            window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 1800);
+          }
+        }
+      }),
+    [client],
+  );
+
   const [showScores, setShowScores] = useState(finished);
   useEffect(() => {
     if (finished) setShowScores(true);
@@ -185,6 +207,23 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
             />
           </BoardViewport>
 
+          <div className="toasts" aria-live="polite">
+            <AnimatePresence>
+              {toasts.map((t) => (
+                <motion.div
+                  key={t.id}
+                  className="float-toast"
+                  initial={{ opacity: 0, y: 16, scale: 0.9 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -24 }}
+                  transition={{ duration: 0.35 }}
+                >
+                  <Icon name="nature" /> +1 nature token for {names[t.player]}
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+
           {!finished &&
             (viewingSelf ? (
               <TurnBar draft={draft} view={view} playerName={names[seat]!} error={error} dispatch={dispatch} onConfirm={confirmTurn} />
@@ -213,6 +252,7 @@ function Game({ state, client, draft, dispatch, error, setError }: GameProps) {
                 onPickTile={(slot) => dispatch({ type: 'pickTile', slot })}
                 onPickToken={(slot) => dispatch({ type: 'pickToken', slot })}
                 onToggleWipe={(slot) => dispatch({ type: 'toggleWipe', slot })}
+                tokenVersions={tokenVersions}
               />
               <MarketActions state={state} draft={draft} stage={view.stage} dispatch={dispatch} send={send} />
             </section>

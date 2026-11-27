@@ -1,6 +1,7 @@
 import { hexKey, legalTileHexes, parseHexKey } from '@cascadia/core';
 import type { Hex, PlayerBoard, Rotation, Wildlife } from '@cascadia/core';
-import { HEX_SIZE, TileShape, hexCenter, hexPoints } from './hexDraw.tsx';
+import { motion } from 'motion/react';
+import { HEX_SIZE, TileShape, TokenDisc, hexCenter, hexPoints } from './hexDraw.tsx';
 
 export interface BoardProps {
   board: PlayerBoard;
@@ -43,25 +44,23 @@ export function Board({ board, label, targets = [], targetKind, onTarget, pendin
     >
       {placed.map((p) => {
         const c = hexCenter(p.at, size);
-        const showPendingToken = pendingToken && hexKey(pendingToken.at) === hexKey(p.at);
         return (
-          <TileShape
-            key={hexKey(p.at)}
-            tileId={p.tileId}
-            rotation={p.rotation}
-            token={showPendingToken ? pendingToken.wildlife : p.token}
-            cx={c.x}
-            cy={c.y}
-            size={size}
-          />
+          <TileShape key={hexKey(p.at)} tileId={p.tileId} rotation={p.rotation} token={p.token} cx={c.x} cy={c.y} size={size} />
         );
       })}
       {pendingTile && (
-        <g className="pending">
+        <motion.g
+          key={`pending-${hexKey(pendingTile.at)}`}
+          className="pending"
+          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+          initial={{ opacity: 0, scale: 1.25 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 26 }}
+        >
           <TileShape
             tileId={pendingTile.tileId}
             rotation={pendingTile.rotation}
-            token={pendingToken && hexKey(pendingToken.at) === hexKey(pendingTile.at) ? pendingToken.wildlife : null}
+            token={null}
             cx={hexCenter(pendingTile.at, size).x}
             cy={hexCenter(pendingTile.at, size).y}
             size={size}
@@ -73,7 +72,23 @@ export function Board({ board, label, targets = [], targetKind, onTarget, pendin
             stroke="var(--accent)"
             strokeWidth={3}
           />
-        </g>
+        </motion.g>
+      )}
+      {pendingToken && (
+        <motion.g
+          key={`token-${hexKey(pendingToken.at)}`}
+          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+          initial={{ opacity: 0, scale: 1.6, y: -10 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 500, damping: 24 }}
+        >
+          <TokenDisc
+            wildlife={pendingToken.wildlife}
+            cx={hexCenter(pendingToken.at, size).x}
+            cy={hexCenter(pendingToken.at, size).y}
+            r={size * 0.42}
+          />
+        </motion.g>
       )}
       {targets.map((h) => {
         const c = hexCenter(h, size);

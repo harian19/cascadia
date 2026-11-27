@@ -1,5 +1,6 @@
 import { SLOTS } from '@cascadia/core';
 import type { Market as MarketData, SlotIndex } from '@cascadia/core';
+import { motion } from 'motion/react';
 import type { DraftMode } from '../state/turnDraft.ts';
 import { HEX_SIZE, TileShape, TokenDisc } from './hexDraw.tsx';
 
@@ -14,13 +15,15 @@ export interface MarketProps {
   onPickTile: (slot: SlotIndex) => void;
   onPickToken: (slot: SlotIndex) => void;
   onToggleWipe: (slot: SlotIndex) => void;
+  /** Bumped per slot whenever its token is redrawn, so a same-species redraw still animates. */
+  tokenVersions?: readonly number[];
 }
 
 const TILE = HEX_SIZE * 1.15;
 
 /** The 4 tile + token pairs. Vertical on wide screens, a row on narrow ones (CSS). */
 export function Market(props: MarketProps) {
-  const { market, mode, tileSlot, tokenSlot, wipeSelection, disabled } = props;
+  const { market, mode, tileSlot, tokenSlot, wipeSelection, disabled, tokenVersions } = props;
   return (
     <ol className={`market mode-${mode}`} aria-label="Market">
       {SLOTS.map((slot) => {
@@ -41,9 +44,18 @@ export function Market(props: MarketProps) {
               aria-pressed={tileSelected}
             >
               {m.tileId ? (
-                <svg viewBox={`${-TILE} ${-TILE} ${2 * TILE} ${2 * TILE}`} width={2 * TILE} height={2 * TILE} aria-hidden>
+                <motion.svg
+                  key={m.tileId}
+                  initial={{ opacity: 0, x: 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.35, ease: 'easeOut' }}
+                  viewBox={`${-TILE} ${-TILE} ${2 * TILE} ${2 * TILE}`}
+                  width={2 * TILE}
+                  height={2 * TILE}
+                  aria-hidden
+                >
                   <TileShape tileId={m.tileId} rotation={0} token={null} cx={0} cy={0} size={TILE} />
-                </svg>
+                </motion.svg>
               ) : (
                 <span className="empty">—</span>
               )}
@@ -57,9 +69,18 @@ export function Market(props: MarketProps) {
               aria-pressed={tokenSelected}
             >
               {m.token ? (
-                <svg viewBox="-22 -22 44 44" width={44} height={44} aria-hidden>
+                <motion.svg
+                  key={`${m.token}-${tokenVersions?.[slot] ?? 0}`}
+                  initial={{ opacity: 0, scale: 0.4, rotate: -40 }}
+                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                  transition={{ type: 'spring', stiffness: 380, damping: 22, delay: slot * 0.04 }}
+                  viewBox="-22 -22 44 44"
+                  width={44}
+                  height={44}
+                  aria-hidden
+                >
                   <TokenDisc wildlife={m.token} cx={0} cy={0} r={19} />
-                </svg>
+                </motion.svg>
               ) : (
                 <span className="empty">—</span>
               )}

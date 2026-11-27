@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
 import { Route, Routes } from 'react-router-dom';
 import { HomePage } from './pages/HomePage.tsx';
+import { SvgDefs } from './ui/SvgDefs.tsx';
 
 // The game screen (board, zoom, dialogs) loads on demand so the home page stays light.
 const GamePage = lazy(() => import('./pages/GamePage.tsx').then((m) => ({ default: m.GamePage })));
@@ -11,6 +12,7 @@ export function App() {
     // Respect the OS "reduce motion" setting; LazyMotion ships only the DOM animation features we use.
     <MotionConfig reducedMotion="user">
       <LazyMotion features={domAnimation} strict>
+        <SvgDefs />
         <Suspense fallback={<p className="muted">Loading…</p>}>
           <Routes>
             <Route path="/" element={<HomePage />} />

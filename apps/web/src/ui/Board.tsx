@@ -86,7 +86,8 @@ export function Board({ board, label, targets = [], targetKind, onTarget, pendin
             wildlife={pendingToken.wildlife}
             cx={hexCenter(pendingToken.at, size).x}
             cy={hexCenter(pendingToken.at, size).y}
-            r={size * 0.42}
+            r={size * 0.48}
+            highlight
           />
         </motion.g>
       )}

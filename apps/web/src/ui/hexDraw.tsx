@@ -36,13 +36,31 @@ function halfPoints(cx: number, cy: number, size: number, start: number): string
 /** Fill and icon colours for a wildlife token, from the theme. */
 export const wildlifeColors = (w: Wildlife) => ({ bg: `var(--wl-${w})`, ink: `var(--wl-${w}-ink)` });
 
-/** A wooden wildlife disc in that animal's colour. */
-export function TokenDisc({ wildlife, cx, cy, r }: { wildlife: Wildlife; cx: number; cy: number; r: number }) {
+/**
+ * A wooden wildlife token: the animal's colour inside a cream rim, with a drop shadow so it
+ * clearly sits on top of the tile (unlike the flat option chips). `highlight` adds an accent
+ * ring, used for the token being placed this turn.
+ */
+export function TokenDisc({
+  wildlife,
+  cx,
+  cy,
+  r,
+  highlight,
+}: {
+  wildlife: Wildlife;
+  cx: number;
+  cy: number;
+  r: number;
+  highlight?: boolean;
+}) {
+  const { bg, ink } = wildlifeColors(wildlife);
   return (
     <g>
-      <circle cx={cx} cy={cy + r * 0.08} r={r} fill="rgba(0,0,0,0.25)" />
-      <circle cx={cx} cy={cy} r={r} fill={wildlifeColors(wildlife).bg} stroke="var(--wl-rim)" strokeWidth={r * 0.12} />
-      <SvgIcon name={wildlife} cx={cx} cy={cy} size={r * 1.45} color={wildlifeColors(wildlife).ink} />
+      {highlight && <circle cx={cx} cy={cy} r={r * 1.22} fill="none" stroke="var(--accent)" strokeWidth={r * 0.16} />}
+      <circle cx={cx} cy={cy} r={r} fill="var(--token-face)" filter="url(#token-shadow)" />
+      <circle cx={cx} cy={cy} r={r * 0.82} fill={bg} stroke="var(--wl-rim)" strokeWidth={r * 0.06} />
+      <SvgIcon name={wildlife} cx={cx} cy={cy} size={r * 1.25} color={ink} />
     </g>
   );
 }
@@ -100,7 +118,7 @@ export function TileShape({ tileId, rotation, token, cx, cy, size = HEX_SIZE, fa
         <polygon points={hexPoints(cx, cy, size * 0.8)} fill="none" stroke="var(--keystone-ring)" strokeWidth={1.5} />
       )}
       {token ? (
-        <TokenDisc wildlife={token} cx={cx} cy={cy} r={size * 0.42} />
+        <TokenDisc wildlife={token} cx={cx} cy={cy} r={size * 0.48} />
       ) : (
         <OptionChips wildlife={def.wildlife} cx={cx} cy={cy} size={size} />
       )}

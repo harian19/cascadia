@@ -74,12 +74,12 @@ export function Market(props: MarketProps) {
                   initial={{ opacity: 0, scale: 0.4, rotate: -40 }}
                   animate={{ opacity: 1, scale: 1, rotate: 0 }}
                   transition={{ type: 'spring', stiffness: 380, damping: 22, delay: slot * 0.04 }}
-                  viewBox="-22 -22 44 44"
-                  width={44}
-                  height={44}
+                  viewBox="-24 -24 48 48"
+                  width={46}
+                  height={46}
                   aria-hidden
                 >
-                  <TokenDisc wildlife={m.token} cx={0} cy={0} r={19} />
+                  <TokenDisc wildlife={m.token} cx={0} cy={0} r={20} />
                 </motion.svg>
               ) : (
                 <span className="empty">—</span>

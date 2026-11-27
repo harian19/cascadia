@@ -310,6 +310,54 @@ button.big {
   gap: var(--space-3);
   margin-top: var(--space-2);
 }
+.player-count {
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+.player-count legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+}
+.segmented {
+  display: inline-flex;
+  width: fit-content;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.segmented label {
+  position: relative;
+  min-width: 3rem;
+  padding: var(--space-2) var(--space-4);
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-md);
+  cursor: pointer;
+  background: var(--panel);
+  color: var(--ink-muted);
+}
+.segmented label + label {
+  border-left: 1px solid var(--border-strong);
+}
+.segmented label.active {
+  background: var(--accent);
+  color: var(--ink-on-accent);
+}
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.segmented label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
 .name-fields {
   display: flex;
   flex-wrap: wrap;

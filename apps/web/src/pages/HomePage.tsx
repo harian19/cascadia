@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import type { PlayerCount } from '@cascadia/core';
 import { lastUsedNames, saveStartingNames } from '../state/playerNames.ts';
+import { PLAYER_COUNTS, lastPlayerCount, saveLastPlayerCount } from '../state/gameSetup.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { NameFields } from '../ui/NameFields.tsx';
 import { HowATurnWorks } from '../ui/Legend.tsx';
@@ -14,11 +16,14 @@ function newSeed(): string {
 
 export function HomePage() {
   const navigate = useNavigate();
-  const [names, setNames] = useState(() => lastUsedNames(2));
+  const [count, setCount] = useState<PlayerCount>(lastPlayerCount);
+  // Holds all four names, so switching 4 → 2 → 4 keeps what was typed; only `count` are shown.
+  const [names, setNames] = useState(() => lastUsedNames(4));
   const start = () => {
     const seed = newSeed();
-    saveStartingNames(seed, names);
-    navigate(`/play/${seed}`);
+    saveStartingNames(seed, names.slice(0, count));
+    saveLastPlayerCount(count);
+    navigate(`/play/${seed}?players=${count}`);
   };
   return (
     <main className="home">
@@ -38,14 +43,34 @@ export function HomePage() {
             start();
           }}
         >
-          <NameFields values={names} onChange={(seat, v) => setNames((n) => n.map((x, i) => (i === seat ? v : x)))} />
+          <fieldset className="player-count">
+            <legend className="name-label">Players</legend>
+            <div className="segmented">
+              {PLAYER_COUNTS.map((n) => (
+                <label key={n} className={n === count ? 'active' : ''}>
+                  <input
+                    type="radio"
+                    name="player-count"
+                    value={n}
+                    checked={n === count}
+                    onChange={() => setCount(n)}
+                  />
+                  {n}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <NameFields
+            values={names.slice(0, count)}
+            onChange={(seat, v) => setNames((list) => list.map((x, i) => (i === seat ? v : x)))}
+          />
           <div className="hero-actions">
             <button type="submit" className="primary big">
-              New 2-player game
+              New {count}-player game
             </button>
           </div>
           <span className="muted small">
-            Both players share this screen. A refresh keeps the game.
+            Everyone shares this screen and takes turns. A refresh keeps the game.
           </span>
         </form>
       </section>

@@ -2,8 +2,9 @@ import { useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore 
 import type { Dispatch, PointerEvent as ReactPointerEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { createGame, overpopulatedWildlife, score } from '@cascadia/core';
-import type { Move, PlayerIndex, PublicGameState, SlotIndex, Wildlife } from '@cascadia/core';
+import type { Move, PlayerCount, PlayerIndex, PublicGameState, SlotIndex, Wildlife } from '@cascadia/core';
 import { SharedLocalGameClient, localStorageStore } from '../client/SharedLocalGameClient.ts';
+import { parsePlayerCount } from '../state/gameSetup.ts';
 import type { GameClient } from '../client/GameClient.ts';
 import { EMPTY_DRAFT, describeDraft, draftReducer, draftToMove } from '../state/turnDraft.ts';
 import type { Draft, DraftAction } from '../state/turnDraft.ts';
@@ -41,8 +42,10 @@ export function GamePage() {
   const { seed = 'default' } = useParams();
   const [params] = useSearchParams();
   const me = parseSeat(params.get('player'));
+  // Only used if this game doesn't exist yet; a saved game keeps its own player count.
+  const players = parsePlayerCount(params.get('players'));
   if (me === 'invalid') return <BadSeat seed={seed} />;
-  return <GameLoader key={`${seed}:${me}`} seed={seed} me={me} />;
+  return <GameLoader key={`${seed}:${me}`} seed={seed} me={me} players={players} />;
 }
 
 function BadSeat({ seed }: { seed: string }) {
@@ -56,11 +59,11 @@ function BadSeat({ seed }: { seed: string }) {
   );
 }
 
-function GameLoader({ seed, me }: { seed: string; me: PlayerIndex | 'all' }) {
+function GameLoader({ seed, me, players }: { seed: string; me: PlayerIndex | 'all'; players: PlayerCount }) {
   // The game lives in localStorage, so every tab with this seed shares it (and a refresh keeps it).
   const client: GameClient = useMemo(
-    () => new SharedLocalGameClient(localStorageStore(STORAGE_PREFIX + seed), me, () => createGame(seed, 2)),
-    [seed, me],
+    () => new SharedLocalGameClient(localStorageStore(STORAGE_PREFIX + seed), me, () => createGame(seed, players)),
+    [seed, me, players],
   );
   const state = useSyncExternalStore(
     (cb) => client.subscribe(cb),

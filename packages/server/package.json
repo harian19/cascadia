@@ -1,0 +1,19 @@
+{
+  "name": "@cascadia/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cascadia/core": "^0.0.0"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.12"
+  }
+}

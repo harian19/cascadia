@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "@cascadia/server": "../../../packages/server/src/index.ts",
+    "@cascadia/core": "../../../packages/core/src/index.ts"
+  }
+}

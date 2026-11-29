@@ -1,12 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { RoomResult, RoomSnapshot } from '@cascadia/server';
 import type { RoomTransport } from './OnlineGameClient.ts';
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-/** True when this build was given a Supabase project to talk to. */
-export const onlineAvailable = Boolean(url && key);
+import { SUPABASE_KEY as key, SUPABASE_URL as url } from './onlineConfig.ts';
 
 let transport: RoomTransport | null = null;
 
@@ -34,6 +31,9 @@ export function supabaseTransport(): RoomTransport {
     throw error;
   }
 
+  type Listener = { onSnapshot: (s: RoomSnapshot) => void; onConnected: () => void };
+  const rooms = new Map<string, { channel: RealtimeChannel; listeners: Set<Listener> }>();
+
   transport = {
     async fetchRoom(roomId) {
       const { data, error } = await sb.rpc('get_room', { p_id: roomId });
@@ -43,13 +43,34 @@ export function supabaseTransport(): RoomTransport {
     createRoom: (body) => call('create-room', body),
     submit: (body) => call('submit-move', body),
     listen(roomId, onSnapshot, onConnected) {
-      const channel = sb
-        .channel(`room:${roomId}`)
-        .on('broadcast', { event: 'room' }, ({ payload }) => onSnapshot(payload as RoomSnapshot))
-        .subscribe((status) => {
-          if (status === 'SUBSCRIBED') onConnected();
-        });
-      return () => void sb.removeChannel(channel);
+      // supabase-js hands back the same channel object for the same topic, so removing it for
+      // one listener would silence every other listener on that room (e.g. the seat picker
+      // closing just as the game screen opens). Share one channel per room and remove it only
+      // when its last listener stops.
+      let room = rooms.get(roomId);
+      if (!room) {
+        const listeners = new Set<Listener>();
+        const channel = sb
+          .channel(`room:${roomId}`)
+          .on('broadcast', { event: 'room' }, ({ payload }) => listeners.forEach((l) => l.onSnapshot(payload as RoomSnapshot)))
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') listeners.forEach((l) => l.onConnected());
+          });
+        room = { channel, listeners };
+        rooms.set(roomId, room);
+      }
+      const listener: Listener = { onSnapshot, onConnected };
+      room.listeners.add(listener);
+      // Already connected: nothing will say so again, so catch up now.
+      if (room.channel.state === 'joined') queueMicrotask(onConnected);
+      const current = room;
+      return () => {
+        current.listeners.delete(listener);
+        if (current.listeners.size === 0 && rooms.get(roomId) === current) {
+          rooms.delete(roomId);
+          void sb.removeChannel(current.channel);
+        }
+      };
     },
   };
   return transport;

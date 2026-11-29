@@ -156,6 +156,14 @@ describe('OnlineGameClient', () => {
     expect(ana.names[0]).toBe('Ana');
   });
 
+  it('keeps the same state object after a rename, so a planned turn survives', async () => {
+    const { ana, ben } = await twoPlayers();
+    const before = ana.getState();
+    await ben.rename(1, 'Benny');
+    expect(ana.names[1]).toBe('Benny');
+    expect(ana.getState()).toBe(before);
+  });
+
   it('stops listening on close', async () => {
     const { server, ana, ben } = await twoPlayers();
     expect(server.watcherCount()).toBe(2);

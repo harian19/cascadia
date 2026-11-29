@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
-import type { Dispatch, PointerEvent as ReactPointerEvent } from 'react';
+import type { Dispatch, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { createGame, overpopulatedWildlife, score } from '@cascadia/core';
 import type { Move, PlayerCount, PlayerIndex, PublicGameState, SlotIndex, Wildlife } from '@cascadia/core';
@@ -69,21 +69,63 @@ function GameLoader({ seed, me, players }: { seed: string; me: PlayerIndex | 'al
     (cb) => client.subscribe(cb),
     () => client.getState(),
   );
-  const [draft, dispatch] = useReducer(draftReducer, EMPTY_DRAFT);
-  const [error, setError] = useState<string | null>(null);
-
   if (!state) return <p>Loading…</p>;
   if (me !== 'all' && me >= state.players.length) return <BadSeat seed={seed} />;
+  return <LocalGame seed={seed} state={state} client={client} />;
+}
+
+/** Pass-and-play names live in localStorage beside the game. */
+function LocalGame({ seed, state, client }: { seed: string; state: PublicGameState; client: GameClient }) {
+  const { names, typed, rename } = useGameNames(seed, state.players.length);
+  const me = client.me;
+  // In one-tab-per-player mode you can only rename yourself.
+  const gameNames: GameNames = { names, typed, rename, canRename: (s) => me === 'all' || me === s };
+  return <GameScreen state={state} client={client} names={gameNames} />;
+}
+
+/** Player names as the game screen needs them, wherever they're stored. */
+export interface GameNames {
+  names: string[];
+  /** As typed, blank where the default "Player N" is used (for the edit form). */
+  typed: string[];
+  rename: (seat: number, name: string) => void;
+  canRename: (seat: number) => boolean;
+}
+
+/** The game screen with its own turn-planning state. Used by pass-and-play and online rooms. */
+export function GameScreen({
+  state,
+  client,
+  names,
+  headerExtra,
+}: {
+  state: PublicGameState;
+  client: GameClient;
+  names: GameNames;
+  headerExtra?: ReactNode;
+}) {
+  const [draft, dispatch] = useReducer(draftReducer, EMPTY_DRAFT);
+  const [error, setError] = useState<string | null>(null);
   return (
     <DragProvider>
-      <Game seed={seed} state={state} client={client} draft={draft} dispatch={dispatch} error={error} setError={setError} />
+      <Game
+        state={state}
+        client={client}
+        gameNames={names}
+        headerExtra={headerExtra}
+        draft={draft}
+        dispatch={dispatch}
+        error={error}
+        setError={setError}
+      />
     </DragProvider>
   );
 }
 
 interface GameProps {
-  seed: string;
   state: PublicGameState;
+  gameNames: GameNames;
+  headerExtra?: ReactNode;
   client: GameClient;
   draft: Draft;
   dispatch: Dispatch<DraftAction>;
@@ -91,18 +133,16 @@ interface GameProps {
   setError: (e: string | null) => void;
 }
 
-function Game({ seed, state, client, draft, dispatch, error, setError }: GameProps) {
+function Game({ state, gameNames, headerExtra, client, draft, dispatch, error, setError }: GameProps) {
   const seat = state.currentPlayer;
   const me = client.me;
   // The seat this tab plays: its own, or (pass-and-play) whoever's turn it is.
   const mySeat = me === 'all' ? seat : me;
   const myTurn = me === 'all' || me === seat;
-  const { names, typed, rename } = useGameNames(seed, state.players.length);
+  const { names, typed, rename, canRename } = gameNames;
   const [editingNames, setEditingNames] = useState(false);
   const [overview, setOverview] = useState(false);
   const [help, setHelp] = useState(false);
-  // In one-tab-per-player mode you can only rename yourself, as it will be online.
-  const canRename = (s: number) => me === 'all' || me === s;
   const finished = state.status === 'finished';
   const view = describeDraft(draft, state);
   // Like the physical game, scores are only counted once the game is over.
@@ -273,6 +313,7 @@ function Game({ seed, state, client, draft, dispatch, error, setError }: GamePro
           <span className="chip">
             <span className="num">{state.tilesRemaining}</span> tiles left
           </span>
+          {headerExtra}
           {finished && (
             <button type="button" className="primary" onClick={() => setShowScores(true)}>
               Final scores

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { PlayerCount } from '@cascadia/core';
-import { lastUsedNames, saveStartingNames } from '../state/playerNames.ts';
+import { cleanName, lastUsedNames, saveLastUsedNames, saveStartingNames } from '../state/playerNames.ts';
+import { onlineAvailable } from '../client/onlineConfig.ts';
 import { PLAYER_COUNTS, lastPlayerCount, saveLastPlayerCount } from '../state/gameSetup.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { NameFields } from '../ui/NameFields.tsx';
@@ -24,6 +25,23 @@ export function HomePage() {
     saveStartingNames(seed, names.slice(0, count));
     saveLastPlayerCount(count);
     navigate(`/play/${seed}?players=${count}`);
+  };
+  const [online, setOnline] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
+  const startOnline = async () => {
+    setOnline({ busy: true, error: null });
+    const chosen = names.slice(0, count).map(cleanName);
+    saveLastUsedNames(chosen);
+    saveLastPlayerCount(count);
+    try {
+      // Loaded on demand, so the Supabase client isn't part of the home page.
+      const { supabaseTransport } = await import('../client/supabaseTransport.ts');
+      const res = await supabaseTransport().createRoom({ playerCount: count, names: chosen });
+      if (!res.ok) throw new Error(res.error.message);
+      // The creator plays the first seat; the room page has the invite link.
+      navigate(`/room/${res.room.id}?seat=1`);
+    } catch {
+      setOnline({ busy: false, error: "Couldn't create the game on the server. Try again in a moment." });
+    }
   };
   return (
     <main className="home">
@@ -68,10 +86,21 @@ export function HomePage() {
             <button type="submit" className="primary big">
               New {count}-player game
             </button>
+            {onlineAvailable && (
+              <button type="button" className="big" onClick={startOnline} disabled={online.busy}>
+                {online.busy ? 'Creating…' : 'Play online'}
+              </button>
+            )}
           </div>
           <span className="muted small">
-            Everyone shares this screen and takes turns. A refresh keeps the game.
+            New game: everyone shares this screen and takes turns. A refresh keeps the game.
+            {onlineAvailable && ' Play online: each player opens the invite link on their own device.'}
           </span>
+          {online.error && (
+            <span className="error" role="alert">
+              {online.error}
+            </span>
+          )}
         </form>
       </section>
 

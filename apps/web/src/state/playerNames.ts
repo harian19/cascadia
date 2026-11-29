@@ -92,6 +92,11 @@ export function saveStartingNames(seed: string, names: string[]) {
   write(LAST_NAMES_KEY, names);
 }
 
+/** Remembers names as the next game's defaults (online rooms keep their names on the server). */
+export function saveLastUsedNames(names: string[]) {
+  write(LAST_NAMES_KEY, names);
+}
+
 /** This game's display names, kept in sync across tabs, and a way to rename a seat. */
 export function useGameNames(seed: string, count: number) {
   const key = gameKey(seed);

@@ -7,6 +7,7 @@ import { HoverTipLayer } from './ui/HoverTip.tsx';
 
 // The game screen (board, zoom, dialogs) loads on demand so the home page stays light.
 const GamePage = lazy(() => import('./pages/GamePage.tsx').then((m) => ({ default: m.GamePage })));
+const RoomPage = lazy(() => import('./pages/RoomPage.tsx').then((m) => ({ default: m.RoomPage })));
 
 export function App() {
   return (
@@ -19,6 +20,7 @@ export function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/play/:seed" element={<GamePage />} />
+            <Route path="/room/:roomId" element={<RoomPage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>
         </Suspense>

@@ -115,7 +115,10 @@ export class OnlineGameClient implements GameClient {
   /** Takes a snapshot if it's newer than what we have. */
   private apply(snapshot: RoomSnapshot): boolean {
     if (snapshot.id !== this.roomId || snapshot.version <= this.room.version) return false;
-    this.room = snapshot;
+    // A rename leaves the game as it was: keep the same state object, so screens that restart
+    // the player's half-planned turn on every new state don't.
+    const sameGame = JSON.stringify(snapshot.state) === JSON.stringify(this.room.state);
+    this.room = sameGame ? { ...snapshot, state: this.room.state } : snapshot;
     for (const l of this.listeners) l(snapshot.state, snapshot.events);
     return true;
   }

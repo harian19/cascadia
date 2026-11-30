@@ -24,7 +24,6 @@ import { NatureMenu } from '../ui/NatureMenu.tsx';
 import { NamesDialog } from '../ui/NameFields.tsx';
 import { useGameNames } from '../state/playerNames.ts';
 import { ScoringCards } from '../ui/ScoringCards.tsx';
-import { BoardsOverview } from '../ui/BoardsOverview.tsx';
 import { HelpDialog } from '../ui/HelpDialog.tsx';
 import { Legend } from '../ui/Legend.tsx';
 
@@ -141,7 +140,7 @@ function Game({ state, gameNames, headerExtra, client, draft, dispatch, error, s
   const myTurn = me === 'all' || me === seat;
   const { names, typed, rename, canRename } = gameNames;
   const [editingNames, setEditingNames] = useState(false);
-  const [overview, setOverview] = useState(false);
+  const [layout, setLayout] = useBoardLayout();
   const [help, setHelp] = useState(false);
   const finished = state.status === 'finished';
   const view = describeDraft(draft, state);
@@ -153,7 +152,9 @@ function Game({ state, gameNames, headerExtra, client, draft, dispatch, error, s
   useEffect(() => {
     if (myTurn) setViewing(mySeat);
   }, [seat, myTurn, mySeat]);
-  const viewingSelf = viewing === mySeat && myTurn && !finished;
+  // With every board shown, the one this tab plays is the one it plays on.
+  const shown = layout === 'all' ? mySeat : viewing;
+  const viewingSelf = shown === mySeat && myTurn && !finished;
 
   // Any new state (this tab's move or another tab's) starts the turn plan afresh.
   useEffect(() => dispatch({ type: 'reset' }), [state, dispatch]);
@@ -166,8 +167,6 @@ function Game({ state, gameNames, headerExtra, client, draft, dispatch, error, s
       document.title = before;
     };
   }, [me, myTurn, finished, names]);
-  const viewedBoard = state.players[viewing] ?? state.players[seat]!;
-  const frame = boardFrame(viewedBoard);
   // Animation hooks driven by game events.
   const [tokenVersions, setTokenVersions] = useState([0, 0, 0, 0]);
   const [toasts, setToasts] = useState<{ id: number; player: number }[]>([]);
@@ -299,6 +298,29 @@ function Game({ state, gameNames, headerExtra, client, draft, dispatch, error, s
     : [];
   const targetKind = drag.kind ?? (view.stage === 'token' ? 'token' : 'tile');
 
+  /** One player's area in its own pan/zoom view; playable when it's this tab's turn on it. */
+  const renderBoard = (i: number) => {
+    const board = state.players[i] ?? state.players[seat]!;
+    const frame = boardFrame(board);
+    const live = viewingSelf && i === mySeat;
+    return (
+      <BoardViewport contentWidth={frame.width} contentHeight={frame.height} fitKey={`${layout}:${i}:${Object.keys(board.tiles).length}`}>
+        <Board
+          board={board}
+          label={`${names[i]}'s area`}
+          targets={live ? targets : []}
+          targetKind={targetKind}
+          onTarget={(at) => dispatch(targetKind === 'token' ? { type: 'placeToken', at } : { type: 'placeTile', at })}
+          onGrabTile={live ? grabPendingTile : undefined}
+          onGrabToken={live ? grabPendingToken : undefined}
+          dropOver={live ? drag.over : null}
+          pendingTile={live && draft.tileAt && view.tileId ? { at: draft.tileAt, tileId: view.tileId, rotation: draft.rotation } : null}
+          pendingToken={live && draft.tokenAt && view.wildlife ? { at: draft.tokenAt, wildlife: view.wildlife } : null}
+        />
+      </BoardViewport>
+    );
+  };
+
   return (
     <main className="game">
       <header className="topbar">
@@ -369,6 +391,9 @@ function Game({ state, gameNames, headerExtra, client, draft, dispatch, error, s
 
         <section className="board-area panel" aria-label="Player area">
           <div className="board-head">
+            {layout === 'all' ? (
+              <span className="board-head-title">Everyone's areas</span>
+            ) : (
             <div className="board-tabs" role="tablist" aria-label="Whose area to show">
               {state.players.map((_, i) => (
                 <button
@@ -384,39 +409,42 @@ function Game({ state, gameNames, headerExtra, client, draft, dispatch, error, s
                 </button>
               ))}
             </div>
-            <button type="button" className="overview-button" onClick={() => setOverview(true)}>
-              <OverviewIcon /> All boards
+            )}
+            <button
+              type="button"
+              className="overview-button"
+              aria-pressed={layout === 'all'}
+              onClick={() => setLayout(layout === 'all' ? 'one' : 'all')}
+              title={layout === 'all' ? 'Show one area at a time' : 'Show every area side by side'}
+            >
+              {layout === 'all' ? (
+                <>
+                  <SingleIcon /> One board
+                </>
+              ) : (
+                <>
+                  <OverviewIcon /> All boards
+                </>
+              )}
             </button>
           </div>
-          <BoardsOverview
-            open={overview}
-            onOpenChange={setOverview}
-            state={state}
-            names={names}
-            onPick={(i) => {
-              setViewing(i);
-              setOverview(false);
-            }}
-          />
 
-          <BoardViewport
-            contentWidth={frame.width}
-            contentHeight={frame.height}
-            fitKey={`${viewing}:${Object.keys(viewedBoard.tiles).length}`}
-          >
-            <Board
-              board={viewedBoard}
-              label={`${names[viewing]}'s area`}
-              targets={targets}
-              targetKind={targetKind}
-              onTarget={(at) => dispatch(targetKind === 'token' ? { type: 'placeToken', at } : { type: 'placeTile', at })}
-              onGrabTile={grabPendingTile}
-              onGrabToken={grabPendingToken}
-              dropOver={drag.over}
-              pendingTile={viewingSelf && draft.tileAt && view.tileId ? { at: draft.tileAt, tileId: view.tileId, rotation: draft.rotation } : null}
-              pendingToken={viewingSelf && draft.tokenAt && view.wildlife ? { at: draft.tokenAt, wildlife: view.wildlife } : null}
-            />
-          </BoardViewport>
+          {layout === 'all' ? (
+            <div className={`boards-grid players-${state.players.length}`}>
+              {state.players.map((_, i) => (
+                <section key={i} className={`board-cell ${i === seat && !finished ? 'to-play' : ''}`} aria-label={`${names[i]}'s area`}>
+                  <div className="board-cell-head">
+                    <span className="board-cell-name">{names[i]}</span>
+                    {i === mySeat && me !== 'all' && <span className="muted small">you</span>}
+                    {i === seat && !finished && <span className="badge">to play</span>}
+                  </div>
+                  {renderBoard(i)}
+                </section>
+              ))}
+            </div>
+          ) : (
+            renderBoard(viewing)
+          )}
 
           <div className="toasts" aria-live="polite">
             <AnimatePresence>
@@ -441,9 +469,9 @@ function Game({ state, gameNames, headerExtra, client, draft, dispatch, error, s
             ) : (
               <div className="turnbar" aria-live="polite">
                 <span>
-                  {myTurn ? `You're looking at ${names[viewing]}'s area.` : `Waiting for ${names[seat]} to play…`}
+                  {myTurn ? `You're looking at ${names[shown]}'s area.` : `Waiting for ${names[seat]} to play…`}
                 </span>
-                {viewing !== mySeat && (
+                {shown !== mySeat && (
                   <button type="button" className={myTurn ? 'primary' : ''} onClick={() => setViewing(mySeat)}>
                     {me === 'all' ? `Back to ${names[mySeat]}` : 'Back to your area'}
                   </button>
@@ -536,6 +564,36 @@ function MarketActions({
 }
 
 /** Four small hexes: "see every board". */
+const LAYOUT_KEY = 'cascadia:boardLayout';
+
+/** One board at a time, or every board side by side. Remembered in this browser. */
+function useBoardLayout(): ['one' | 'all', (l: 'one' | 'all') => void] {
+  const [layout, setLayout] = useState<'one' | 'all'>(() => {
+    try {
+      return localStorage.getItem(LAYOUT_KEY) === 'all' ? 'all' : 'one';
+    } catch {
+      return 'one';
+    }
+  });
+  const set = (l: 'one' | 'all') => {
+    setLayout(l);
+    try {
+      localStorage.setItem(LAYOUT_KEY, l);
+    } catch {
+      // storage unavailable: the choice lasts until the page closes
+    }
+  };
+  return [layout, set];
+}
+
+function SingleIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.6">
+      <polygon points="10,2.5 16.5,6.25 16.5,13.75 10,17.5 3.5,13.75 3.5,6.25" />
+    </svg>
+  );
+}
+
 function OverviewIcon() {
   const hex = (x: number, y: number) =>
     [0, 1, 2, 3, 4, 5]

@@ -1176,6 +1176,37 @@ body.dragging * {
 .score-note {
   margin: var(--space-2) 0 0;
 }
+/* Revealing the sheet row by row: the row being counted lights up and its numbers pop in. */
+.score-sheet tr th,
+.score-sheet tr td {
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.score-sheet tr.to-count th {
+  color: var(--ink-muted);
+}
+.score-sheet tr.counting th,
+.score-sheet tr.counting td {
+  background: var(--accent-soft);
+}
+.score-value {
+  display: inline-block;
+  animation: score-pop 0.35s ease-out;
+}
+@keyframes score-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .score-value {
+    animation: none;
+  }
+}
 .swatch {
   display: inline-block;
   width: 0.8em;

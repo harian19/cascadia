@@ -188,6 +188,13 @@ function Game({ state, gameNames, headerExtra, client, draft, dispatch, error, s
   );
 
   const [showScores, setShowScores] = useState(finished);
+  // The scores are counted out row by row the first time the sheet opens; after that it shows filled in,
+  // and the players panel shows the totals (not before, so it doesn't give the result away).
+  const [scoresSeen, setScoresSeen] = useState(false);
+  const closeScores = () => {
+    setShowScores(false);
+    setScoresSeen(true);
+  };
   useEffect(() => {
     if (finished) setShowScores(true);
   }, [finished]);
@@ -352,10 +359,16 @@ function Game({ state, gameNames, headerExtra, client, draft, dispatch, error, s
       <HelpDialog open={help} onOpenChange={setHelp} />
 
       {finished && (
-        <Dialog open={showScores} onOpenChange={setShowScores} title="Game over" description="Final scores" wide>
-          {scores && <ScoreSheet result={scores} names={names} />}
+        <Dialog
+          open={showScores}
+          onOpenChange={(open) => (open ? setShowScores(true) : closeScores())}
+          title="Game over"
+          description="Final scores"
+          wide
+        >
+          {scores && <ScoreSheet result={scores} names={names} animate={!scoresSeen} />}
           <div className="dialog-actions">
-            <button type="button" onClick={() => setShowScores(false)}>
+            <button type="button" onClick={closeScores}>
               Look at the boards
             </button>
             <Link className="button-link primary" to="/">
@@ -369,7 +382,7 @@ function Game({ state, gameNames, headerExtra, client, draft, dispatch, error, s
         <aside className="side-left">
           <PlayerPanel
             state={state}
-            scores={scores}
+            scores={scoresSeen ? scores : null}
             names={names}
             me={me}
             viewing={viewing}

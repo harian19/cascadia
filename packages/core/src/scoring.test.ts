@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  bearA,
+  elkA,
+  foxA,
+  habitatCorridors,
+  hawkA,
   largestCorridors,
+  salmonA,
   majorityBonuses,
   score,
   scoreBearA,
@@ -124,6 +130,67 @@ describe('R9 habitat corridors', () => {
       [2, 0, 'mountain', null, 0],
     ]);
     expect(largestCorridors(b)).toMatchObject({ forest: 2, mountain: 2 });
+  });
+});
+
+describe('breakdowns: which tokens and tiles each card counts', () => {
+  const sorted = (groups: string[][]) => groups.map((g) => [...g].sort()).sort((a, b) => a[0]!.localeCompare(b[0]!));
+
+  it('lists every corridor, with a dual tile in one of each habitat', () => {
+    const b = board([
+      [0, 0, 'forest', null, 0],
+      [1, 0, 'mountain', 'forest', 0],
+      [2, 0, 'mountain', null, 0],
+      [5, 5, 'forest', null, 0],
+    ]);
+    const c = habitatCorridors(b);
+    expect(sorted(c.forest)).toEqual([['0,0', '1,0'], ['5,5']]);
+    expect(sorted(c.mountain)).toEqual([['1,0', '2,0']]);
+    expect(c.river).toEqual([]);
+  });
+
+  it('bear: groups, and which of them are pairs', () => {
+    const r = bearA(tokens('bear', [[0, 0], [1, 0], [5, 0], [6, 0], [7, 0]]));
+    expect(sorted(r.groups)).toEqual([['0,0', '1,0'], ['5,0', '6,0', '7,0']]);
+    expect(r).toMatchObject({ pairs: 1, points: 4 });
+  });
+
+  it('elk: the lines of the best split, each elk in one line', () => {
+    // A line of 5 scores best as 4 + 1.
+    const r = elkA(tokens('elk', [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]]));
+    expect(r.points).toBe(15);
+    expect(r.lines.map((l) => l.length).sort()).toEqual([1, 4]);
+    expect(r.lines.flat().sort()).toEqual(['0,0', '1,0', '2,0', '3,0', '4,0']);
+    // Crossing lines: one line of 3 through the centre plus two singles.
+    const x = elkA(tokens('elk', [[-1, 0], [0, 0], [1, 0], [0, -1], [0, 1]]));
+    expect(x.lines.map((l) => l.length).sort()).toEqual([1, 1, 3]);
+    expect(x.lines.reduce((n, l) => n + [0, 2, 5, 9, 13][l.length]!, 0)).toBe(x.points);
+  });
+
+  it('salmon: each run, and whether it counts', () => {
+    const t = tokens('salmon', [[0, 0], [1, 0], [2, 0]]);
+    tokens('salmon', [[10, 0], [11, 0], [10, 1], [9, 1], [11, -1]], t); // centre touches 4 others
+    const r = salmonA(t);
+    const run = r.runs.find((x) => x.hexes.includes('0,0'))!;
+    const broken = r.runs.find((x) => x.hexes.includes('10,0'))!;
+    expect(run).toMatchObject({ counts: true, points: 7 });
+    expect(broken).toMatchObject({ counts: false, points: 0 });
+    expect(r.points).toBe(7);
+  });
+
+  it('hawk: which hawks are alone', () => {
+    const r = hawkA(tokens('hawk', [[0, 0], [1, 0], [5, 5]]));
+    expect(r.hawks.filter((h) => h.alone).map((h) => h.hex)).toEqual(['5,5']);
+    expect(r).toMatchObject({ alone: 1, points: 2 });
+  });
+
+  it('fox: the animals next to each fox', () => {
+    const t = tokens('fox', [[0, 0]]);
+    tokens('bear', [[1, 0], [-1, 0]], t);
+    tokens('elk', [[0, 1]], t);
+    const r = foxA(t);
+    expect(r.foxes).toEqual([{ hex: '0,0', species: ['bear', 'elk'], points: 2 }]);
+    expect(r.points).toBe(2);
   });
 });
 

@@ -1309,6 +1309,51 @@ body.dragging * {
   font-size: 0.9em;
 }
 
+.hover-tip:has(.tip-insight) {
+  max-width: 19rem;
+}
+.tip-insight {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+.tip-stat {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2);
+  align-items: start;
+  line-height: 1.35;
+}
+.tip-stat > .tip-swatch,
+.tip-stat > .tip-token {
+  margin-top: 0.15em;
+}
+.tip-block {
+  display: block;
+}
+
+/* What the hover card is describing, outlined on the board. */
+.board.has-focus .placed:not(.lit) {
+  opacity: 0.42;
+}
+.board .placed {
+  transition: opacity 0.12s ease;
+}
+.board .insight-overlay {
+  pointer-events: none;
+}
+.board {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .board .placed {
+    transition: none;
+  }
+}
+
 /* ---------- floating notices ---------- */
 .board-area {
   position: relative;

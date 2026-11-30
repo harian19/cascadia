@@ -2,7 +2,6 @@
 
 interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string;
-  /** The public anon / publishable key (either name works). Never a secret key. */
-  readonly VITE_SUPABASE_ANON_KEY?: string;
+  /** The project's publishable key (sb_publishable_…). Public; never a secret key. */
   readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string;
 }

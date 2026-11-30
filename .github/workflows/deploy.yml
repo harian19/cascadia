@@ -20,6 +20,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # The Supabase variables live in the github-pages environment, so the build needs it too.
+    environment: github-pages
     steps:
       - uses: actions/checkout@v7
 
@@ -37,9 +39,10 @@ jobs:
       - name: Build web app
         run: npm run build
         env:
-          # Repository variables (Settings → Secrets and variables → Actions → Variables).
+          # Variables of the github-pages environment (Settings → Environments → github-pages).
+          # Both are public values that end up in the site's JavaScript; never a secret key.
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
       - uses: actions/configure-pages@v6
 

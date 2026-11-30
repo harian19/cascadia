@@ -363,7 +363,6 @@ function Game({ state, gameNames, headerExtra, client, draft, dispatch, error, s
           open={showScores}
           onOpenChange={(open) => (open ? setShowScores(true) : closeScores())}
           title="Game over"
-          description="Final scores"
           wide
         >
           {scores && <ScoreSheet result={scores} names={names} animate={!scoresSeen} />}

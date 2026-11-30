@@ -216,6 +216,46 @@ button.big {
   margin: 0;
   background: transparent;
 }
+/* In the end-of-game dialog the sheet is kept compact, so it fits a laptop screen without scrolling. */
+.dialog .score-sheet h2 {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-2);
+}
+.dialog .score-sheet th,
+.dialog .score-sheet td {
+  padding-block: 0.15rem;
+  font-size: var(--text-sm);
+}
+.dialog .score-sheet thead th {
+  font-size: var(--text-sm);
+}
+.dialog .score-sheet .total th,
+.dialog .score-sheet .total td {
+  font-size: var(--text-md);
+  padding-block: var(--space-1);
+}
+.dialog .score-token {
+  width: 1.4em;
+  height: 1.4em;
+}
+.dialog .score-hex {
+  width: 1.2em;
+  height: 1.35em;
+}
+.dialog .bonus-box {
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+.dialog:has(.score-sheet) {
+  max-height: 94vh;
+  padding: var(--space-4) var(--space-5);
+}
+.dialog:has(.score-sheet) .dialog-body {
+  margin-top: 0;
+}
+.dialog:has(.score-sheet) .dialog-actions {
+  margin-top: var(--space-3);
+}
 .dialog-actions {
   display: flex;
   flex-wrap: wrap;

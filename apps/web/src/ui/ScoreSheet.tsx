@@ -164,9 +164,7 @@ export function ScoreSheet({ result, names, animate = false }: { result: ScoreRe
           </tfoot>
         </table>
       </div>
-      <p className="muted small score-note">
-        Habitats: size of your largest connected area, with the bonus for the largest area in the corner.
-      </p>
+      <p className="muted small score-note">Habitats: your largest area, with the majority bonus in the corner box.</p>
     </section>
   );
 }

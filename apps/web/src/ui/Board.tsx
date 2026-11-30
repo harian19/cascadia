@@ -60,13 +60,13 @@ export function Board({
   const placed = Object.entries(board.tiles).map(([k, t]) => ({ at: parseHexKey(k), ...t }));
   const { minX, minY, width, height } = boardFrame(board, size, tight);
 
-  // Hovering (or long-pressing) a placed tile describes it and outlines what it scores with.
+  // Hovering (or long-pressing) a placed tile outlines its corridors and dims the rest.
   const insightOf = useMemo(() => boardInsight(board), [board]);
   const id = useId();
   const owner = useHoverOwner();
   const focusKey = owner?.startsWith(`${id}|`) ? owner.slice(id.length + 1) : null;
   const focus = focusKey ? insightOf(focusKey) : null;
-  const lit = new Set<string>(focus ? [...focus.habitats.flatMap((h) => h.tiles), ...(focus.wildlife?.hexes ?? [])] : []);
+  const lit = new Set<string>(focus ? focus.habitats.flatMap((h) => h.tiles) : []);
   const describe = (key: string) => {
     const t = board.tiles[key]!;
     return hoverTip(() => <TileInfo tileId={t.tileId} token={t.token} insight={insightOf(key)} />, { owner: `${id}|${key}`, longPress: true });
@@ -110,10 +110,6 @@ export function Board({
                 })
               : null,
           )}
-          {focus.wildlife?.hexes.map((k) => {
-            const c = hexCenter(parseHexKey(k), size);
-            return <circle key={`w-${k}`} cx={c.x} cy={c.y} r={size * 0.56} fill="none" stroke="var(--accent)" strokeWidth={3.5} />;
-          })}
         </g>
       )}
       {pendingTile && (

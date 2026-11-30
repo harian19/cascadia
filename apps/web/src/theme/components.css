@@ -1312,9 +1312,6 @@ body.dragging * {
 .tip-stat > .tip-token {
   margin-top: 0.15em;
 }
-.tip-block {
-  display: block;
-}
 
 /* What the hover card is describing, outlined on the board. */
 .board.has-focus .placed:not(.lit) {

@@ -366,6 +366,7 @@ button.big {
 }
 .topbar h1 {
   font-size: var(--text-xl);
+  transform: rotate(-2deg);
 }
 .topbar h1 a {
   text-decoration: none;
@@ -858,7 +859,7 @@ kbd {
   justify-content: space-between;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3) 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px solid var(--outline);
 }
 .board-tabs {
   display: flex;
@@ -888,8 +889,8 @@ kbd {
 .boards-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  background: var(--border);
+  gap: 2px;
+  background: var(--outline);
 }
 .board-cell {
   display: flex;
@@ -903,10 +904,10 @@ kbd {
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px dashed var(--border);
 }
 .board-cell.to-play .board-cell-head {
-  box-shadow: inset 0 -3px 0 var(--accent);
+  box-shadow: inset 0 -4px 0 var(--accent);
 }
 .board-cell-name {
   font-family: var(--font-display);
@@ -935,17 +936,18 @@ kbd {
 
 .board-tabs button {
   border: none;
-  border-bottom: 3px solid transparent;
+  border-bottom: 4px solid transparent;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: transparent;
   box-shadow: none;
   color: var(--ink-muted);
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
 }
 .board-tabs button.active {
-  color: var(--ink);
+  color: var(--title);
   border-bottom-color: var(--accent);
 }
 .dot {
@@ -962,6 +964,14 @@ kbd {
   overflow: hidden;
   cursor: grab;
   touch-action: none;
+  /* faint topographic contour rings behind the tiles, like a trail map */
+  background:
+    repeating-radial-gradient(
+      ellipse at 30% 35%,
+      transparent 0 26px,
+      color-mix(in srgb, var(--border) 35%, transparent) 26px 27.5px
+    ),
+    var(--panel);
 }
 .viewport:active {
   cursor: grabbing;
@@ -1004,7 +1014,7 @@ kbd {
   cursor: pointer;
 }
 .target:hover polygon {
-  fill: rgba(194, 87, 26, 0.32);
+  fill: color-mix(in srgb, var(--accent) 32%, transparent);
 }
 /* SVG targets: no rectangular browser outline; show focus on the hex itself */
 .target:focus {
@@ -1030,11 +1040,12 @@ body.dragging * {
   z-index: 60;
   pointer-events: none;
   transform: translate(-50%, -50%) scale(1.05);
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+  /* a hard print-offset shadow, like everything else */
+  filter: drop-shadow(6px 7px 0 color-mix(in srgb, var(--outline) 55%, transparent));
   opacity: 0.92;
 }
 .target.drop-over polygon {
-  fill: rgba(194, 87, 26, 0.45);
+  fill: color-mix(in srgb, var(--accent) 45%, transparent);
   stroke-dasharray: none;
   stroke-width: 3.5;
 }
@@ -1047,8 +1058,8 @@ body.dragging * {
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--border);
-  background: var(--panel);
+  border-top: 2px solid var(--outline);
+  background: var(--panel-sunk);
 }
 .turnbar-text {
   display: flex;
@@ -1057,8 +1068,10 @@ body.dragging * {
   min-width: 0;
 }
 .turnbar-text strong {
-  font-family: var(--font-display);
-  font-size: var(--text-md);
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-size: var(--text-lg);
+  color: var(--title);
 }
 .actions {
   display: flex;
@@ -1080,7 +1093,7 @@ body.dragging * {
     position: sticky;
     bottom: 0;
     z-index: 2;
-    box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 -3px 0 var(--outline);
   }
   .board-area {
     overflow: visible;
@@ -1496,12 +1509,12 @@ body.dragging * {
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
-  border-radius: 999px;
-  background: var(--token-face);
-  color: var(--token-ink);
-  border: 2px solid var(--token-rim);
+  border-radius: var(--radius-pill);
+  background: var(--mustard);
+  color: var(--bark);
+  border: 2px solid var(--bark);
   font-weight: 700;
-  box-shadow: var(--shadow-2);
+  box-shadow: 4px 4px 0 var(--bark);
   white-space: nowrap;
 }
 

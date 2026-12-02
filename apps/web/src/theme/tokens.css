@@ -1,36 +1,49 @@
-/* Design tokens: "field guide" theme. Light palette on :root, dark overrides below. */
+/* Design tokens: "Trailhead '74" theme, a 70s national-park poster.
+   Light = sun-bleached cream poster; dark = the same poster at dusk. */
 :root {
+  /* poster inks (named, for decorative use) */
+  --mustard: #e3a52b;
+  --orange: #d9622b;
+  --rust: #a8401c;
+  --teal: #2f6f6a;
+  --bark: #3b2314;
+
   /* surfaces */
-  --paper: #f3ecdc;
-  --panel: #fbf7ee;
-  --panel-sunk: #efe6d2;
-  --border: #ddd1b8;
-  --border-strong: #c7b893;
+  --paper: #e8d3a4;
+  --panel: #f6e8c8;
+  --panel-sunk: #ecd5a6;
+  --border: #d2b47e;
+  --border-strong: #3b2314;
+  /* heavy poster outline + the hard, offset shadow it casts */
+  --outline: #3b2314;
+  --outline-w: 2.5px;
 
   /* text */
-  --ink: #1f2d24;
-  --ink-muted: #5f6a5e;
-  --ink-on-accent: #ffffff;
+  --ink: #3b2314;
+  --ink-muted: #6e4a30;
+  --ink-on-accent: #fff6e3;
+  --title: #a8401c;
+  --title-shadow: #e3a52b;
 
-  /* accents */
-  --accent: #c2571a;
-  --accent-hover: #a94812;
-  --accent-soft: rgba(194, 87, 26, 0.16);
-  --danger: #b3261e;
+  /* accents (cream on this rust-orange is ~4.8:1) */
+  --accent: #b84a19;
+  --accent-hover: #a8401c;
+  --accent-soft: rgba(227, 165, 43, 0.35);
+  --danger: #a3201a;
 
-  /* habitats */
-  --hab-mountain: #b4bac0;
-  --hab-forest: #3d6b47;
-  --hab-prairie: #d8b35a;
-  --hab-wetland: #8fb08a;
-  --hab-river: #4f88b8;
+  /* habitats: earthy, screen-printed */
+  --hab-mountain: #a3968a;
+  --hab-forest: #3f5b3a;
+  --hab-prairie: #e3a52b;
+  --hab-wetland: #8a9a5b;
+  --hab-river: #2f6f6a;
 
   /* wooden tokens */
-  --token-face: #f6ead2;
+  --token-face: #f6e8c8;
   --token-rim: #d9c39a;
   --token-ink: #4a3423;
-  --tile-edge: rgba(31, 45, 36, 0.4);
-  --keystone-ring: rgba(255, 255, 255, 0.75);
+  --tile-edge: #3b2314;
+  --keystone-ring: rgba(255, 246, 227, 0.8);
 
   /* wildlife token colours (as in the physical game), each with an icon colour that reads on it */
   --wl-bear: #5b3a24;
@@ -43,11 +56,12 @@
   --wl-hawk-ink: #1b2a35;
   --wl-fox: #ea8a26;
   --wl-fox-ink: #2e1a0c;
-  --wl-rim: rgba(0, 0, 0, 0.22);
+  --wl-rim: rgba(59, 35, 20, 0.45);
 
-  /* type */
-  --font-display: 'Zilla Slab', Georgia, 'Times New Roman', serif;
-  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* type: Shrikhand for big titles only; Rubik for everything else */
+  --font-poster: 'Shrikhand', 'Cooper Black', Georgia, serif;
+  --font-display: 'Rubik Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Rubik Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
@@ -64,43 +78,47 @@
   --space-6: 32px;
   --space-7: 48px;
 
-  /* shape */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --shadow-1: 0 1px 2px rgba(60, 45, 20, 0.08), 0 1px 1px rgba(60, 45, 20, 0.06);
-  --shadow-2: 0 6px 18px rgba(60, 45, 20, 0.14), 0 2px 4px rgba(60, 45, 20, 0.08);
+  /* shape: soft corners, hard shadows */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --shadow-1: 2px 2px 0 var(--outline);
+  --shadow-2: 5px 5px 0 var(--outline);
 
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #141a16;
-    --panel: #1d2520;
-    --panel-sunk: #18201b;
-    --border: #2f3a32;
-    --border-strong: #46544a;
+    --paper: #1c120b;
+    --panel: #33221a;
+    --panel-sunk: #28190f;
+    --border: #553a26;
+    --border-strong: #c9ad85;
+    --outline: #0b0604;
 
-    --ink: #e9e4d6;
-    --ink-muted: #a3ab9f;
+    --ink: #f4e4c1;
+    --ink-muted: #c9ad85;
+    /* dark ink on the brighter dusk orange is ~6:1 */
+    --ink-on-accent: #1c120b;
+    --title: #ef8a45;
+    --title-shadow: #5e2a10;
 
-    --accent: #e0702f;
-    --accent-hover: #ec8446;
-    /* white on this orange is ~3.3:1; near-black text gives ~5.7:1 */
-    --ink-on-accent: #1a120c;
-    --accent-soft: rgba(224, 112, 47, 0.2);
+    --accent: #e8793a;
+    --accent-hover: #f08f55;
+    --accent-soft: rgba(232, 121, 58, 0.22);
     --danger: #f2867d;
 
-    --hab-mountain: #b9c0c7;
-    --hab-forest: #4c8058;
-    --hab-prairie: #e0bf68;
-    --hab-wetland: #9cbf96;
-    --hab-river: #5d98c9;
+    --hab-mountain: #b3a698;
+    --hab-forest: #4f7248;
+    --hab-prairie: #e8b13e;
+    --hab-wetland: #9aab68;
+    --hab-river: #3d8580;
 
-    --tile-edge: rgba(0, 0, 0, 0.55);
-    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-2: 0 8px 22px rgba(0, 0, 0, 0.5);
+    --token-face: #f4e4c1;
+    --tile-edge: #0b0604;
+    --wl-rim: rgba(0, 0, 0, 0.45);
 
     color-scheme: dark;
   }

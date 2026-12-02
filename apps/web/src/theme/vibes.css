@@ -1,0 +1,140 @@
+/* THROWAWAY: Trailhead '74 preview, scoped to the market sidebar (.side-right).
+   Switch with ?vibe=poster, or the switcher bottom-left.
+   Fonts come from Google Fonts for the preview only; the real revamp would self-host via Fontsource. */
+@import url('https://fonts.googleapis.com/css2?family=Shrikhand&family=Rubik:wght@500;700&display=swap');
+
+/* ============================================================
+   A. TRAILHEAD '74: 70s national-park poster
+   ============================================================ */
+:root[data-vibe='poster'] .side-right {
+  --v-cream: #f4e4c1;
+  --v-brown: #3b2314;
+  --v-orange: #d9622b;
+  --v-mustard: #e3a52b;
+  --v-rust: #a8401c;
+  --v-teal: #2f6f6a;
+
+  --hab-mountain: #a3968a;
+  --hab-forest: #3f5b3a;
+  --hab-prairie: #e3a52b;
+  --hab-wetland: #8a9a5b;
+  --hab-river: #2f6f6a;
+  --tile-edge: #3b2314;
+  --token-face: #f4e4c1;
+  --accent: #d9622b;
+  --accent-soft: rgba(227, 165, 43, 0.35);
+  --ink: #3b2314;
+  --ink-muted: #6e4a30;
+}
+:root[data-vibe='poster'] .side-right .market-panel {
+  position: relative;
+  overflow: hidden;
+  background: var(--v-cream);
+  color: var(--v-brown);
+  border: 3px solid var(--v-brown);
+  border-radius: 22px;
+  box-shadow: 7px 7px 0 var(--v-brown);
+  padding-top: calc(var(--space-4) + 26px);
+}
+/* sunset stripes across the top */
+:root[data-vibe='poster'] .side-right .market-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 24px;
+  background: linear-gradient(
+    var(--v-mustard) 0 25%,
+    var(--v-orange) 25% 50%,
+    var(--v-rust) 50% 75%,
+    var(--v-brown) 75% 100%
+  );
+}
+:root[data-vibe='poster'] .side-right .panel-title {
+  font-family: 'Shrikhand', cursive;
+  font-weight: 400;
+  font-size: 2.1rem;
+  letter-spacing: 0.01em;
+  color: var(--v-rust);
+  text-shadow: 3px 3px 0 var(--v-mustard);
+  transform: rotate(-3deg);
+  transform-origin: left;
+}
+:root[data-vibe='poster'] .side-right .panel-title::after {
+  content: 'Est. 1974 · Trading Post';
+  display: block;
+  font-family: 'Rubik', sans-serif;
+  font-weight: 700;
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--v-teal);
+  text-shadow: none;
+  margin-top: 4px;
+}
+:root[data-vibe='poster'] .side-right .slot {
+  background: #ecd5a6;
+  border: 2px solid var(--v-brown);
+  border-radius: 34px;
+  padding-inline: var(--space-3);
+}
+:root[data-vibe='poster'] .side-right .slot.selected {
+  background: var(--v-mustard);
+  border-color: var(--v-brown);
+}
+:root[data-vibe='poster'] .side-right .slot-tile.selected,
+:root[data-vibe='poster'] .side-right .slot-token.selected {
+  border-color: var(--v-brown);
+  border-radius: 999px;
+}
+:root[data-vibe='poster'] .side-right .market-actions,
+:root[data-vibe='poster'] .side-right .market-actions p {
+  font-family: 'Rubik', sans-serif;
+  font-weight: 500;
+}
+:root[data-vibe='poster'] .side-right .market-actions button {
+  font-family: 'Rubik', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  border-radius: 999px;
+  border: 2px solid var(--v-brown);
+  background: var(--v-cream);
+  color: var(--v-brown);
+  box-shadow: 3px 3px 0 var(--v-brown);
+}
+:root[data-vibe='poster'] .side-right .market-actions button.primary,
+:root[data-vibe='poster'] .side-right .market-actions button:hover:not(:disabled) {
+  background: var(--v-orange);
+  color: var(--v-cream);
+  border-color: var(--v-brown);
+}
+
+/* ---------- the switcher itself (not themed) ---------- */
+.vibe-switcher {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 9999;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(20, 20, 20, 0.85);
+  font-family: system-ui, sans-serif;
+}
+.vibe-switcher button {
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  color: #ddd;
+}
+.vibe-switcher button[aria-pressed='true'] {
+  background: #fff;
+  color: #111;
+}

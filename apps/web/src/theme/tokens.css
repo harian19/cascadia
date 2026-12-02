@@ -24,6 +24,8 @@
   --ink-on-accent: #fff6e3;
   --title: #a8401c;
   --title-shadow: #e3a52b;
+  /* small caps labels / eyebrows */
+  --kicker: #2f6f6a;
 
   /* accents (cream on this rust-orange is ~4.8:1) */
   --accent: #b84a19;
@@ -57,6 +59,14 @@
   --wl-fox: #ea8a26;
   --wl-fox-ink: #2e1a0c;
   --wl-rim: rgba(59, 35, 20, 0.45);
+
+  /* the sunset stripe band, used as a top border on hero panels and dialogs */
+  --stripes: linear-gradient(
+    var(--mustard) 0 25%,
+    var(--orange) 25% 50%,
+    var(--rust) 50% 75%,
+    var(--bark) 75% 100%
+  );
 
   /* type: Shrikhand for big titles only; Rubik for everything else */
   --font-poster: 'Shrikhand', 'Cooper Black', Georgia, serif;
@@ -104,6 +114,7 @@
     --ink-on-accent: #1c120b;
     --title: #ef8a45;
     --title-shadow: #5e2a10;
+    --kicker: #7fc2ba;
 
     --accent: #e8793a;
     --accent-hover: #f08f55;

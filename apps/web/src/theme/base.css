@@ -65,7 +65,7 @@ button:hover:not(:disabled) {
 /* pressing pushes the button into its shadow, like a stamped print */
 button:active:not(:disabled) {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--outline);
+  box-shadow: none;
 }
 button:disabled {
   opacity: 0.45;

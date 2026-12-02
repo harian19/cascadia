@@ -109,7 +109,7 @@ export interface TileShapeProps {
   faded?: boolean;
 }
 
-/** One habitat tile: habitat colours, keystone ring, and either the placed token or the options. */
+/** One habitat tile: habitat colours, keystone badge, and either the placed token or the options. */
 export function TileShape({ tileId, rotation, token, cx, cy, size = HEX_SIZE, faded }: TileShapeProps) {
   const def = getTileDef(tileId);
   const inner = size - 1;
@@ -129,9 +129,6 @@ export function TileShape({ tileId, rotation, token, cx, cy, size = HEX_SIZE, fa
         </>
       )}
       <polygon className="tile-outline" points={hexPoints(cx, cy, inner)} fill="none" stroke="var(--tile-edge)" strokeWidth={1.25} />
-      {isKeystone(def) && (
-        <polygon points={hexPoints(cx, cy, size * 0.8)} fill="none" stroke="var(--keystone-ring)" strokeWidth={1.5} />
-      )}
       {isKeystone(def) && <KeystoneBadge cx={cx} cy={cy + size * 0.68} r={size * 0.15} />}
       {token ? (
         <TokenDisc wildlife={token} cx={cx} cy={cy} r={size * 0.48} />

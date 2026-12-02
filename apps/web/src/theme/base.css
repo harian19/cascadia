@@ -28,6 +28,15 @@ h3 {
   letter-spacing: 0.01em;
   margin: 0;
 }
+/* big titles get the poster script, in rust with a mustard print-offset */
+h1,
+h2 {
+  font-family: var(--font-poster);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  color: var(--title);
+  text-shadow: 2px 2px 0 var(--title-shadow);
+}
 
 a {
   color: inherit;
@@ -38,22 +47,25 @@ button {
   font-weight: 600;
   font-size: var(--text-sm);
   padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--outline);
   background: var(--panel);
   color: var(--ink);
   cursor: pointer;
-  box-shadow: var(--shadow-1);
+  box-shadow: 3px 3px 0 var(--outline);
   transition:
     background-color 120ms ease,
     border-color 120ms ease,
+    box-shadow 80ms ease,
     transform 80ms ease;
 }
 button:hover:not(:disabled) {
-  border-color: var(--accent);
+  background: var(--panel-sunk);
 }
+/* pressing pushes the button into its shadow, like a stamped print */
 button:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translate(2px, 2px);
+  box-shadow: none;
 }
 button:disabled {
   opacity: 0.45;
@@ -62,16 +74,19 @@ button:disabled {
 }
 button.primary {
   background: var(--accent);
-  border-color: var(--accent);
+  border-color: var(--outline);
   color: var(--ink-on-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
 }
 button.primary:hover:not(:disabled) {
   background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  border-color: var(--outline);
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--mustard);
   outline-offset: 2px;
 }
 

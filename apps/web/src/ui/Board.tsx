@@ -1,11 +1,9 @@
 import { hexKey, legalTileHexes, parseHexKey } from '@cascadia/core';
 import type { Hex, PlayerBoard, Rotation, Wildlife } from '@cascadia/core';
-import { useId, useMemo } from 'react';
 import type { PointerEvent } from 'react';
 import * as motion from 'motion/react-m';
-import { HABITAT_COLOR, HEX_SIZE, TileShape, TokenDisc, hexCenter, hexPoints } from './hexDraw.tsx';
-import { boardInsight } from './boardInsight.ts';
-import { consumeLongPress, hoverTip, useHoverOwner } from './HoverTip.tsx';
+import { HEX_SIZE, TileShape, TokenDisc, hexCenter, hexPoints } from './hexDraw.tsx';
+import { consumeLongPress, hoverTip } from './HoverTip.tsx';
 import { TileInfo } from './TileInfo.tsx';
 
 export interface BoardProps {
@@ -60,21 +58,15 @@ export function Board({
   const placed = Object.entries(board.tiles).map(([k, t]) => ({ at: parseHexKey(k), ...t }));
   const { minX, minY, width, height } = boardFrame(board, size, tight);
 
-  // Hovering (or long-pressing) a placed tile outlines its corridors and dims the rest.
-  const insightOf = useMemo(() => boardInsight(board), [board]);
-  const id = useId();
-  const owner = useHoverOwner();
-  const focusKey = owner?.startsWith(`${id}|`) ? owner.slice(id.length + 1) : null;
-  const focus = focusKey ? insightOf(focusKey) : null;
-  const lit = new Set<string>(focus ? focus.habitats.flatMap((h) => h.tiles) : []);
+  // Hovering (or long-pressing) a placed tile shows its habitats and animal.
   const describe = (key: string) => {
     const t = board.tiles[key]!;
-    return hoverTip(() => <TileInfo tileId={t.tileId} token={t.token} insight={insightOf(key)} />, { owner: `${id}|${key}`, longPress: true });
+    return hoverTip(() => <TileInfo tileId={t.tileId} token={t.token} />, { longPress: true });
   };
 
   return (
     <svg
-      className={`board ${focus ? 'has-focus' : ''}`}
+      className="board"
       viewBox={`${minX} ${minY} ${width} ${height}`}
       width={width}
       height={height}
@@ -85,33 +77,11 @@ export function Board({
         const c = hexCenter(p.at, size);
         const key = hexKey(p.at);
         return (
-          <g key={key} className={`placed ${lit.has(key) ? 'lit' : ''}`} {...describe(key)}>
+          <g key={key} className="placed" {...describe(key)}>
             <TileShape tileId={p.tileId} rotation={p.rotation} token={p.token} cx={c.x} cy={c.y} size={size} />
           </g>
         );
       })}
-      {focus && (
-        <g className="insight-overlay" aria-hidden>
-          {focus.habitats.map((h, i) =>
-            h.tiles.length > 1
-              ? h.tiles.map((k) => {
-                  const c = hexCenter(parseHexKey(k), size);
-                  return (
-                    <polygon
-                      key={`${h.habitat}-${k}`}
-                      points={hexPoints(c.x, c.y, size - 3 - i * 5)}
-                      fill="none"
-                      stroke={HABITAT_COLOR[h.habitat]}
-                      strokeWidth={4}
-                      strokeLinejoin="round"
-                      style={{ filter: 'drop-shadow(0 0 1.5px var(--ink))' }}
-                    />
-                  );
-                })
-              : null,
-          )}
-        </g>
-      )}
       {pendingTile && (
         <motion.g
           key={`pending-${hexKey(pendingTile.at)}`}

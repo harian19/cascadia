@@ -1345,34 +1345,16 @@ body.dragging * {
   vertical-align: middle;
 }
 
-/* ---------- hover: tiles, tokens and the info card ---------- */
-.tile-shape {
-  transition: filter 0.12s ease;
-}
-.tile-outline {
-  transition: stroke 0.12s ease, stroke-width 0.12s ease;
-}
+/* ---------- hover: market tokens and the info card ---------- */
 .token-disc {
   transform-box: fill-box;
   transform-origin: center;
   transition: transform 0.15s ease;
 }
-.board g:hover > .tile-shape,
-.slot-tile:not(:disabled):hover .tile-shape {
-  filter: brightness(1.08) saturate(1.05);
-}
-.board g:hover > .tile-shape .tile-outline,
-.slot-tile:hover .tile-outline {
-  stroke: var(--ink);
-  stroke-width: 2.5;
-}
-.board g:hover > .tile-shape .token-disc,
 .slot-token:not(:disabled):hover .token-disc {
   transform: scale(1.08);
 }
 @media (prefers-reduced-motion: reduce) {
-  .tile-shape,
-  .tile-outline,
   .token-disc {
     transition: none;
   }
@@ -1452,46 +1434,9 @@ body.dragging * {
   font-size: 0.9em;
 }
 
-.hover-tip:has(.tip-insight) {
-  max-width: 19rem;
-}
-.tip-insight {
-  display: grid;
-  gap: var(--space-1);
-  margin-top: var(--space-1);
-  padding-top: var(--space-2);
-  border-top: 1.5px dashed var(--border);
-}
-.tip-stat {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-2);
-  align-items: start;
-  line-height: 1.35;
-}
-.tip-stat > .tip-swatch,
-.tip-stat > .tip-token {
-  margin-top: 0.15em;
-}
-
-/* What the hover card is describing, outlined on the board. */
-.board.has-focus .placed:not(.lit) {
-  opacity: 0.42;
-}
-.board .placed {
-  transition: opacity 0.12s ease;
-}
-.board .insight-overlay {
-  pointer-events: none;
-}
 .board {
   -webkit-touch-callout: none;
   user-select: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .board .placed {
-    transition: none;
-  }
 }
 
 /* ---------- floating notices ---------- */

@@ -70,7 +70,6 @@ const SYMBOLS: { key: string; name: string; detail: string; draw: ReactNode }[] 
     draw: (
       <>
         <polygon points={hexPoints(0, 0, 36)} fill="var(--hab-forest)" />
-        <polygon points={hexPoints(0, 0, 29)} fill="none" stroke="var(--keystone-ring)" strokeWidth={2.5} />
         <circle cx={0} cy={24} r={7} fill="var(--token-face)" stroke="var(--wl-rim)" />
         <SvgIcon name="nature" cx={0} cy={24} size={10} color="var(--hab-forest)" />
       </>

@@ -12,8 +12,6 @@ interface Tip {
   x: number;
   y: number;
   content: ReactNode;
-  /** Who showed the card, so they can highlight what it describes (see useHoverOwner). */
-  owner?: string;
   /** Shown by a long press: stays until the next press, whatever the pointer does. */
   pinned?: boolean;
 }
@@ -47,12 +45,11 @@ function set(tip: Tip | null) {
 }
 
 export interface HoverTipOptions {
-  owner?: string;
   /** Also show the card on a touch long press. Adds an onPointerDown handler. */
   longPress?: boolean;
 }
 
-export function hoverTip(content: () => ReactNode, { owner, longPress }: HoverTipOptions = {}) {
+export function hoverTip(content: () => ReactNode, { longPress }: HoverTipOptions = {}) {
   const handlers = {
     onPointerMove(e: ReactPointerEvent) {
       if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > LONG_PRESS_SLOP) cancelPress();
@@ -60,7 +57,7 @@ export function hoverTip(content: () => ReactNode, { owner, longPress }: HoverTi
       // A press usually starts a drag of the board: keep the card out of the way.
       if (e.buttons !== 0) return set(null);
       touchedThisEvent = true;
-      set({ x: e.clientX, y: e.clientY, content: content(), owner });
+      set({ x: e.clientX, y: e.clientY, content: content() });
     },
     onPointerLeave() {
       if (!current?.pinned) set(null);
@@ -79,16 +76,11 @@ export function hoverTip(content: () => ReactNode, { owner, longPress }: HoverTi
         timer: window.setTimeout(() => {
           press = null;
           longPressed = true;
-          set({ x, y: y - 24, content: content(), owner, pinned: true });
+          set({ x, y: y - 24, content: content(), pinned: true });
         }, LONG_PRESS_MS),
       };
     },
   };
-}
-
-/** The owner of the card on screen, if any (see HoverTipOptions.owner). */
-export function useHoverOwner(): string | null {
-  return useSyncExternalStore(subscribe, () => current?.owner ?? null);
 }
 
 function subscribe(cb: () => void) {

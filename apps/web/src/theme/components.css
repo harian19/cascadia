@@ -199,7 +199,7 @@ button.big {
 .dialog-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(12, 16, 13, 0.55);
+  background: rgba(28, 18, 11, 0.6);
   z-index: 20;
 }
 .dialog {
@@ -211,8 +211,12 @@ button.big {
   width: min(92vw, 30rem);
   max-height: 88vh;
   overflow: auto;
-  padding: var(--space-5);
-  box-shadow: var(--shadow-2);
+  padding: calc(var(--space-5) + 14px) var(--space-5) var(--space-5);
+  /* sunset stripe across the top, like the market */
+  background:
+    var(--stripes) top / 100% 14px no-repeat,
+    var(--panel);
+  box-shadow: 8px 8px 0 var(--outline);
 }
 .dialog.wide {
   width: min(94vw, 40rem);
@@ -227,7 +231,7 @@ button.big {
   font-size: var(--text-xl);
 }
 .dialog-close {
-  box-shadow: none;
+  box-shadow: 2px 2px 0 var(--outline);
 }
 .dialog-body {
   margin-top: var(--space-3);
@@ -271,7 +275,7 @@ button.big {
 }
 .dialog:has(.score-sheet) {
   max-height: 94vh;
-  padding: var(--space-4) var(--space-5);
+  padding: calc(var(--space-4) + 14px) var(--space-5) var(--space-4);
 }
 .dialog:has(.score-sheet) .dialog-body {
   margin-top: 0;
@@ -321,7 +325,7 @@ button.big {
   z-index: 30;
   width: min(90vw, 18rem);
   padding: var(--space-2);
-  box-shadow: var(--shadow-2);
+  box-shadow: 5px 5px 0 var(--outline);
   display: grid;
   gap: var(--space-1);
 }
@@ -331,16 +335,20 @@ button.big {
   color: var(--ink-muted);
 }
 .popover-arrow {
-  fill: var(--panel);
+  fill: var(--outline);
 }
 .menu-item {
   display: grid;
   text-align: left;
   gap: 2px;
   font-weight: 400;
+  border-radius: var(--radius-md);
   border-color: transparent;
   box-shadow: none;
   background: transparent;
+}
+.menu-item:hover:not(:disabled) {
+  border-color: var(--outline);
 }
 .menu-item:hover:not(:disabled) {
   background: var(--panel-sunk);
@@ -1192,9 +1200,9 @@ body.dragging * {
 /* ---------- score sheet ---------- */
 .score-sheet {
   background: var(--panel);
-  border: 1px solid var(--border);
+  border: var(--outline-w) solid var(--outline);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-1);
+  box-shadow: var(--shadow-2);
   padding: var(--space-4);
   margin-bottom: var(--space-4);
 }
@@ -1213,14 +1221,14 @@ body.dragging * {
 .score-sheet th,
 .score-sheet td {
   padding: var(--space-1) var(--space-3);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1.5px dashed var(--border);
   text-align: left;
 }
 .score-sheet thead th {
   font-family: var(--font-display);
   font-size: var(--text-md);
   text-align: right;
-  border-bottom: 2px solid var(--border-strong);
+  border-bottom: 2.5px solid var(--outline);
 }
 .score-sheet td {
   text-align: right;
@@ -1231,7 +1239,7 @@ body.dragging * {
 /* thicker rule between sections, like the score pad */
 .score-sheet tbody + tbody,
 .score-sheet tfoot {
-  border-top: 2px solid var(--border-strong);
+  border-top: 2.5px solid var(--outline);
 }
 .row-label {
   display: inline-flex;
@@ -1274,8 +1282,8 @@ body.dragging * {
 .bonus-box {
   min-width: 1.6em;
   padding: 0 var(--space-1);
-  border-left: 1px solid var(--border-strong);
-  border-bottom: 1px solid var(--border-strong);
+  border-left: 1.5px solid var(--outline);
+  border-bottom: 1.5px solid var(--outline);
   font-size: var(--text-sm);
   line-height: 1.4;
   text-align: center;
@@ -1288,13 +1296,17 @@ body.dragging * {
 .score-sheet .total th {
   font-family: var(--font-display);
   font-size: var(--text-lg);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
+/* the grand totals in the poster script */
 .score-sheet .total td {
-  font-size: var(--text-lg);
-  font-weight: 700;
+  font-family: var(--font-poster);
+  font-size: var(--text-xl);
+  font-weight: 400;
 }
 .score-sheet .winner {
-  color: var(--accent);
+  color: var(--title);
 }
 .score-sheet td.winner {
   background: var(--accent-soft);
@@ -1382,9 +1394,9 @@ body.dragging * {
   padding: var(--space-2) var(--space-3);
   background: var(--panel);
   color: var(--ink);
-  border: 1px solid var(--border-strong);
+  border: 2px solid var(--outline);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-2);
+  box-shadow: 4px 4px 0 var(--outline);
   font-size: var(--text-sm);
 }
 .tip-body {
@@ -1430,8 +1442,8 @@ body.dragging * {
   font-size: var(--text-xs);
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ink-muted);
+  letter-spacing: 0.12em;
+  color: var(--kicker);
 }
 .tip-animals {
   display: inline-flex;
@@ -1456,7 +1468,7 @@ body.dragging * {
   gap: var(--space-1);
   margin-top: var(--space-1);
   padding-top: var(--space-2);
-  border-top: 1px solid var(--border);
+  border-top: 1.5px dashed var(--border);
 }
 .tip-stat {
   display: grid;

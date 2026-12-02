@@ -754,6 +754,25 @@ kbd {
 .market-panel {
   padding: var(--space-4);
 }
+/* the market is the poster's centrepiece: sunset stripes across the top */
+.market-panel {
+  padding-top: calc(var(--space-4) + 22px);
+  background:
+    var(--stripes) top / 100% 22px no-repeat,
+    var(--panel);
+}
+.market-panel .panel-title::after {
+  content: 'Est. 1974 · Trading Post';
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--kicker);
+  text-shadow: none;
+}
 .player-panel ul {
   list-style: none;
   margin: 0 0 var(--space-2);
@@ -1082,13 +1101,13 @@ body.dragging * {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-md);
-  border: 2px solid transparent;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 34px;
+  border: 2px solid var(--outline);
   background: var(--panel-sunk);
 }
 .slot.selected {
-  border-color: var(--accent);
+  background: var(--mustard);
 }
 .slot-tile,
 .slot-token {
@@ -1097,11 +1116,15 @@ body.dragging * {
   box-shadow: none;
   background: transparent;
   border: 2px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
+}
+.slot-tile:hover:not(:disabled),
+.slot-token:hover:not(:disabled) {
+  background: transparent;
 }
 .slot-tile.selected,
 .slot-token.selected {
-  border-color: var(--accent);
+  border-color: var(--outline);
   background: var(--accent-soft);
 }
 .mode-natureWipe .slot-token:not(:disabled) {

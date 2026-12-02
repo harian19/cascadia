@@ -7,13 +7,11 @@ import '@fontsource-variable/rubik';
 import './theme/tokens.css';
 import './theme/base.css';
 import './theme/components.css';
-import { VibeSwitcher } from './ui/VibeSwitcher.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <HashRouter>
       <App />
-      <VibeSwitcher />
     </HashRouter>
   </StrictMode>,
 );

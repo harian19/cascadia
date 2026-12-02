@@ -972,14 +972,6 @@ kbd {
   overflow: hidden;
   cursor: grab;
   touch-action: none;
-  /* faint topographic contour rings behind the tiles, like a trail map */
-  background:
-    repeating-radial-gradient(
-      ellipse at 30% 35%,
-      transparent 0 26px,
-      color-mix(in srgb, var(--border) 35%, transparent) 26px 27.5px
-    ),
-    var(--panel);
 }
 .viewport:active {
   cursor: grabbing;
